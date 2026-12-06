@@ -68,3 +68,65 @@ describe('a control\'s resting boundary meets 3:1 (WCAG 1.4.11)', () => {
         expect(contrast('#454B5E', resolveToken('--general-body-bg', 'dark'))).toBeLessThan(3)
     })
 })
+
+/**
+ * Text contrast (WCAG 2.2 SC 1.4.3) of the ghost-danger button's label, at rest and on its own hover tint,
+ * on the page and on the card, in both themes. The tint is read from the color-mix declaration itself.
+ */
+
+function raw(name: string, theme: 'light' | 'dark'): string {
+    const layers = theme === 'dark' ? [dark, light, palette] : [light, palette]
+    for (const layer of layers) {
+        const value = layer.get(name)
+        if (value !== undefined) return value
+    }
+    throw new Error(`token ${name} is not declared`)
+}
+
+/** Resolves `color-mix(in srgb, var(--x) N%, transparent)` to its colour and its share (0..1). */
+function tint(name: string, theme: 'light' | 'dark'): { hex: string; share: number } {
+    const value = raw(name, theme)
+    const mix = /^color-mix\(in srgb,\s*var\((--[a-z0-9-]+)\)\s+(\d+(?:\.\d+)?)%,\s*transparent\)$/i.exec(value)
+    if (!mix) throw new Error(`token ${name} is ${value}, not a color-mix with transparent`)
+    const colour = raw(mix[1], theme)
+    if (!/^#[0-9a-f]{6}$/i.test(colour)) throw new Error(`${mix[1]} resolves to ${colour}, not a 6-digit hex`)
+    return { hex: colour, share: Number(mix[2]) / 100 }
+}
+
+/** The colour seen where `over` at `share` opacity lies on `ground`. */
+function composite(over: string, share: number, ground: string): string {
+    const channel = (hex: string, i: number): number => parseInt(hex.slice(i, i + 2), 16)
+    return '#' + [1, 3, 5]
+        .map((i) => Math.round(channel(over, i) * share + channel(ground, i) * (1 - share)).toString(16).padStart(2, '0'))
+        .join('')
+}
+
+describe('the ghost-danger label meets 4.5:1 at rest and on hover (WCAG 1.4.3)', () => {
+    for (const theme of ['light', 'dark'] as const) {
+        for (const ground of ['--general-body-bg', '--general-card-bg']) {
+            it(`resting text on ${ground} (${theme})`, () => {
+                const ratio = contrast(resolveToken('--button-ghost-danger-text', theme), resolveToken(ground, theme))
+                expect(ratio).toBeGreaterThanOrEqual(4.5)
+            })
+
+            it(`hover text on its tint over ${ground} (${theme}): 4.5:1, and no less than at rest`, () => {
+                const surface = resolveToken(ground, theme)
+                const { hex, share } = tint('--button-ghost-danger-bg-hover', theme)
+                const hovered = contrast(
+                    resolveToken('--button-ghost-danger-text-hover', theme),
+                    composite(hex, share, surface),
+                )
+                const resting = contrast(resolveToken('--button-ghost-danger-text', theme), surface)
+                expect(hovered).toBeGreaterThanOrEqual(4.5)
+                expect(hovered).toBeGreaterThanOrEqual(resting)
+            })
+        }
+    }
+
+    it('fails for the reds the label used before 2.7.1 (the test can fail)', () => {
+        expect(contrast('#E63946', resolveToken('--general-card-bg', 'light'))).toBeLessThan(4.5)
+        expect(contrast('#E06C75', resolveToken('--general-card-bg', 'dark'))).toBeLessThan(4.5)
+        const lightTint = composite('#E63946', 0.1, resolveToken('--general-body-bg', 'light'))
+        expect(contrast('#F67280', lightTint)).toBeLessThan(4.5)
+    })
+})

@@ -115,9 +115,9 @@
     --button-ghost-primary-text-disabled: var(--color-neutral-800);
 
     /* ghost-danger */
-    --button-ghost-danger-text: var(--color-danger-400);
+    --button-ghost-danger-text: var(--color-danger-350);
     --button-ghost-danger-bg-hover: color-mix(in srgb, var(--color-danger-400) 10%, transparent);
-    --button-ghost-danger-text-hover: var(--color-danger-300);
+    --button-ghost-danger-text-hover: var(--color-danger-500);
     --button-ghost-danger-text-disabled: var(--color-neutral-800);
 
     /* ──────────────────────────────────────────

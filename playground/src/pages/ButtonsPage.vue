@@ -18,6 +18,21 @@ definePlaygroundPage({ sections: ['Variants', 'Sizes', 'Density'], isInteractive
             <ButtonBase variant="ghost-primary" label="Ghost Primary" />
             <ButtonBase variant="ghost-danger" label="Ghost Danger" />
         </Case>
+
+        <Case title="Ghost danger contrast" layout="row">
+            <div class="ghost-danger-ground ghost-danger-ground--page" data-testid="ghost-danger-on-page">
+                <ButtonBase variant="ghost-danger" label="Unpublish" />
+                <span class="ghost-danger-ground__note">
+                    On the page. Light: 4.77:1 at rest, 5.50:1 on hover. Dark: 6.21:1 at rest, 9.63:1 on hover.
+                </span>
+            </div>
+            <div class="ghost-danger-ground ghost-danger-ground--card" data-testid="ghost-danger-on-card">
+                <ButtonBase variant="ghost-danger" label="Unpublish" />
+                <span class="ghost-danger-ground__note">
+                    On a card. Light: 4.57:1 at rest, 5.27:1 on hover. Dark: 5.36:1 at rest, 8.39:1 on hover.
+                </span>
+            </div>
+        </Case>
     </Section>
 
     <Section title="Sizes">
@@ -83,3 +98,27 @@ definePlaygroundPage({ sections: ['Variants', 'Sizes', 'Density'], isInteractive
         </Case>
     </Section>
 </template>
+
+<style scoped>
+.ghost-danger-ground {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    max-width: 28rem;
+}
+
+.ghost-danger-ground--page {
+    background: var(--general-body-bg);
+}
+
+.ghost-danger-ground--card {
+    background: var(--general-card-bg);
+}
+
+.ghost-danger-ground__note {
+    font-size: 0.8125rem;
+    color: var(--general-text-color);
+}
+</style>
