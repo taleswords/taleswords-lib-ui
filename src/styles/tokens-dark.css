@@ -79,9 +79,9 @@
     --button-ghost-primary-text-hover: var(--color-nord-frost);
     --button-ghost-primary-text-disabled: var(--color-nord-text-muted);
 
-    --button-ghost-danger-text: var(--color-nord-danger);
+    --button-ghost-danger-text: var(--color-danger-200);
     --button-ghost-danger-bg-hover: color-mix(in srgb, var(--color-nord-danger) 15%, transparent);
-    --button-ghost-danger-text-hover: var(--color-danger-300);
+    --button-ghost-danger-text-hover: var(--color-danger-100);
     --button-ghost-danger-text-disabled: var(--color-nord-text-muted);
 
     /* ──────────────────────────────────────────
