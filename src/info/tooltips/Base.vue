@@ -91,7 +91,9 @@ function scheduleOpen(): void {
     if (props.isDisabled) return
     cancelClose()
     if (isOpen.value) return
+    cancelOpen()
     openTimer = setTimeout(() => {
+        openTimer = null
         isOpen.value = true
     }, props.openDelayMs)
 }
@@ -99,7 +101,10 @@ function scheduleOpen(): void {
 function scheduleClose(): void {
     cancelOpen()
     if (!isOpen.value) return
+    cancelClose()
     closeTimer = setTimeout(() => {
+        closeTimer = null
+        cancelTouch()
         isOpen.value = false
     }, props.closeDelayMs)
 }
@@ -107,6 +112,7 @@ function scheduleClose(): void {
 function closeImmediate(): void {
     cancelOpen()
     cancelClose()
+    cancelTouch()
     isOpen.value = false
 }
 
@@ -116,6 +122,10 @@ function cancelOpen(): void {
 
 function cancelClose(): void {
     if (closeTimer !== null) { clearTimeout(closeTimer); closeTimer = null }
+}
+
+function cancelTouch(): void {
+    if (touchTimeout !== null) { clearTimeout(touchTimeout); touchTimeout = null }
 }
 
 // ── Event handlers ─────────────────────────────────
@@ -152,9 +162,11 @@ function onTouchStart(): void {
     }
     cancelOpen()
     cancelClose()
+    cancelTouch()
     isOpen.value = true
     // Auto-close after timeout
     touchTimeout = setTimeout(() => {
+        touchTimeout = null
         isOpen.value = false
     }, 1500)
 }
@@ -167,7 +179,6 @@ function onDocumentPointerDown(e: PointerEvent): void {
     if (triggerRef.value?.contains(target)) return
     if (tooltipRef.value?.contains(target)) return
     closeImmediate()
-    if (isTouch && touchTimeout !== null) { clearTimeout(touchTimeout); touchTimeout = null }
 }
 
 // ── Lifecycle ──────────────────────────────────────
@@ -202,7 +213,7 @@ onBeforeUnmount(() => {
     document.removeEventListener('pointerdown', onDocumentPointerDown)
     cancelOpen()
     cancelClose()
-    if (touchTimeout !== null) clearTimeout(touchTimeout)
+    cancelTouch()
 })
 
 function onScrollResize(): void {

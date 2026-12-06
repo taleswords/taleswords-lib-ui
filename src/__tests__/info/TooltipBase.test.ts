@@ -305,6 +305,155 @@ describe('TooltipBase', () => {
         wrapper.unmount()
     })
 
+    // ── One pending timer of each kind (2.7.2) ────────
+
+    function mountTip(props: Record<string, unknown> = {}) {
+        const wrapper = mount(TooltipBase, {
+            props: { content: 'Timers', ...props },
+            slots: { default: '<button>Trigger</button>' },
+            attachTo: document.body,
+        })
+        const trigger = wrapper.find('.tooltip-trigger')
+        stubRect(trigger.element as HTMLElement, { top: 400, left: 400, width: 100, height: 40, bottom: 440, right: 500 })
+        return { wrapper, trigger }
+    }
+
+    function isShown(): boolean {
+        const el = document.querySelector('[role="tooltip"]') as HTMLElement | null
+        return el !== null && el.style.display !== 'none'
+    }
+
+    async function advance(ms: number): Promise<void> {
+        vi.advanceTimersByTime(ms)
+        await vi.dynamicImportSettled()
+    }
+
+    it('a single pointerenter opens at openDelayMs and not before', async () => {
+        const { wrapper, trigger } = mountTip()
+        await trigger.trigger('pointerenter', { pointerType: 'mouse' })
+        await advance(149)
+        expect(isShown()).toBe(false)
+        await advance(1)
+        expect(isShown()).toBe(true)
+        wrapper.unmount()
+    })
+
+    it('a single focusin opens at openDelayMs and not before', async () => {
+        const { wrapper, trigger } = mountTip()
+        await trigger.trigger('focusin')
+        await advance(149)
+        expect(isShown()).toBe(false)
+        await advance(1)
+        expect(isShown()).toBe(true)
+        wrapper.unmount()
+    })
+
+    it('two opens inside the delay leave exactly one timer pending', async () => {
+        const { wrapper, trigger } = mountTip()
+        await trigger.trigger('pointerenter', { pointerType: 'mouse' })
+        await advance(50)
+        await trigger.trigger('focusin')
+        expect(vi.getTimerCount()).toBe(1)
+        wrapper.unmount()
+    })
+
+    it('a later open replaces the pending one: the delay runs from the later', async () => {
+        const { wrapper, trigger } = mountTip()
+        await trigger.trigger('pointerenter', { pointerType: 'mouse' })
+        await advance(100)
+        await trigger.trigger('focusin')
+        await advance(149)
+        expect(isShown()).toBe(false)
+        await advance(1)
+        expect(isShown()).toBe(true)
+        wrapper.unmount()
+    })
+
+    it('pointerenter then focusin, hidden inside the delay: never shown afterwards', async () => {
+        const { wrapper, trigger } = mountTip()
+        await trigger.trigger('pointerenter', { pointerType: 'mouse' })
+        await advance(50)
+        await trigger.trigger('focusin')
+        await trigger.trigger('pointerleave', { pointerType: 'mouse' })
+        await trigger.trigger('focusout')
+        expect(vi.getTimerCount()).toBe(0)
+        await advance(2000)
+        expect(isShown()).toBe(false)
+        wrapper.unmount()
+    })
+
+    it('three opens inside the delay, shown, Escape: does not return', async () => {
+        const { wrapper, trigger } = mountTip()
+        await trigger.trigger('pointerenter', { pointerType: 'mouse' })
+        await advance(50)
+        await trigger.trigger('focusin')
+        await advance(50)
+        await trigger.trigger('focusin')
+        await advance(150)
+        expect(isShown()).toBe(true)
+        await trigger.trigger('keydown', { key: 'Escape' })
+        await advance(2000)
+        expect(isShown()).toBe(false)
+        wrapper.unmount()
+    })
+
+    it('unmounted inside the delay leaves no timer pending', async () => {
+        const { wrapper, trigger } = mountTip()
+        await trigger.trigger('pointerenter', { pointerType: 'mouse' })
+        await advance(50)
+        await trigger.trigger('focusin')
+        wrapper.unmount()
+        expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('left by pointer and by focus, hovered again inside the close delay: stays shown', async () => {
+        const { wrapper, trigger } = mountTip()
+        await trigger.trigger('pointerenter', { pointerType: 'mouse' })
+        await advance(150)
+        await trigger.trigger('focusin')
+        expect(isShown()).toBe(true)
+        await trigger.trigger('pointerleave', { pointerType: 'mouse' })
+        await trigger.trigger('focusout')
+        await advance(50)
+        await trigger.trigger('pointerenter', { pointerType: 'mouse' })
+        await advance(2000)
+        expect(isShown()).toBe(true)
+        wrapper.unmount()
+    })
+
+    it('touch open, touch close, touch open again: the second open lasts its full 1500 ms', async () => {
+        const { wrapper, trigger } = mountTip()
+        await trigger.trigger('touchstart')
+        expect(isShown()).toBe(true)
+        await advance(500)
+        await trigger.trigger('touchstart')
+        await advance(500)
+        await trigger.trigger('touchstart')
+        // 1500 ms after the first touch: the first touch's timer must not close it
+        await advance(600)
+        expect(isShown()).toBe(true)
+        // 1500 ms after the third touch
+        await advance(900)
+        expect(isShown()).toBe(false)
+        wrapper.unmount()
+    })
+
+    it('a touch open closed by Escape does not close a later hover open', async () => {
+        const { wrapper, trigger } = mountTip()
+        await trigger.trigger('touchstart')
+        expect(isShown()).toBe(true)
+        await advance(200)
+        await trigger.trigger('keydown', { key: 'Escape' })
+        expect(isShown()).toBe(false)
+        await trigger.trigger('pointerenter', { pointerType: 'mouse' })
+        await advance(150)
+        expect(isShown()).toBe(true)
+        // past 1500 ms after the touch: its timer must not close the hovered tooltip
+        await advance(1500)
+        expect(isShown()).toBe(true)
+        wrapper.unmount()
+    })
+
     it('has no accessibility violations when closed', async () => {
         vi.useRealTimers()
         const wrapper = mount(TooltipBase, {
