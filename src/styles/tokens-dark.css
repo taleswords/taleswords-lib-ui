@@ -225,6 +225,7 @@
     --alert-info-border: var(--color-nord-deep-accent);
     --alert-info-icon: var(--color-nord-frost);
     --alert-info-text: var(--color-nord-sub-text);
+    --alert-info-error-text: var(--color-danger-200);
 
     --alert-success-bg: var(--color-nord-success-tint);
     --alert-success-border: var(--color-nord-deep-success);

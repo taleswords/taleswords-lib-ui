@@ -130,3 +130,17 @@ describe('the ghost-danger label meets 4.5:1 at rest and on hover (WCAG 1.4.3)',
         expect(contrast('#F67280', lightTint)).toBeLessThan(4.5)
     })
 })
+
+describe('error text on the info ground meets 4.5:1 (WCAG 1.4.3)', () => {
+    for (const theme of ['light', 'dark'] as const) {
+        it(`--alert-info-error-text on --alert-info-bg (${theme})`, () => {
+            const ratio = contrast(resolveToken('--alert-info-error-text', theme), resolveToken('--alert-info-bg', theme))
+            expect(ratio).toBeGreaterThanOrEqual(4.5)
+        })
+    }
+
+    it('fails for the error reds a consumer could reach before 2.8.0 (the test can fail)', () => {
+        expect(contrast('#E63946', resolveToken('--alert-info-bg', 'light'))).toBeLessThan(4.5)
+        expect(contrast('#E06C75', resolveToken('--alert-info-bg', 'dark'))).toBeLessThan(4.5)
+    })
+})

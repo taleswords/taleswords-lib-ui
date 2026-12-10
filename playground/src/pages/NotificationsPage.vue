@@ -53,6 +53,18 @@ function fireDontShowAgainBanner(): void {
         <Case title="Don't Show Again Banner" layout="row">
             <ButtonBase variant="secondary" icon="visibility_off" label="Add Banner with Don't Show Again" data-testid="banner-dont-show" @click="fireDontShowAgainBanner" />
         </Case>
+        <Case title="Error text on the info ground" layout="columns">
+            <div class="info-ground" data-testid="error-text-on-info">
+                <p class="info-ground__text">Confirm your email address to publish.</p>
+                <p class="info-ground__error" role="alert">
+                    <span class="material-symbols-rounded" aria-hidden="true">error</span>
+                    The mail was not sent. Try again.
+                </p>
+            </div>
+            <p class="info-ground__note">
+                --alert-info-error-text on --alert-info-bg. Light: 5.96:1. Dark: 5.32:1.
+            </p>
+        </Case>
     </Section>
 
     <Section title="Composition" :full-width="true">
@@ -77,3 +89,32 @@ function fireDontShowAgainBanner(): void {
         </Case>
     </Section>
 </template>
+
+<style scoped>
+.info-ground {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--alert-info-border);
+    border-radius: var(--radius-md);
+    background: var(--alert-info-bg);
+    max-width: 28rem;
+}
+
+.info-ground__text {
+    margin: 0;
+    color: var(--alert-info-text);
+}
+
+.info-ground__error {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0.5rem 0 0;
+    color: var(--alert-info-error-text);
+}
+
+.info-ground__note {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--general-text-color);
+}
+</style>
