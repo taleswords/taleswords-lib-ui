@@ -267,6 +267,7 @@
     --alert-info-border: var(--color-info-300);
     --alert-info-icon: var(--color-info-400);
     --alert-info-text: var(--color-info-500);
+    --alert-info-error-text: var(--color-danger-500);
 
     --alert-success-bg: var(--color-success-100);
     --alert-success-border: var(--color-success-300);
