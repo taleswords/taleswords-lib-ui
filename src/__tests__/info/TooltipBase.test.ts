@@ -1,10 +1,22 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import { axe } from '../axeHelper'
 import { resetUidCounter } from '../../utils/uid'
 import TooltipBase from '../../info/tooltips/Base.vue'
 
 // Stub getBoundingClientRect for positioning
+// A keyboard focus on the trigger's control. The tooltip opens only for a focus the browser calls
+// visible, so the control answers :focus-visible as a browser does after Tab, and focusin is fired
+// from it. No real focus is moved: these cases count timers, and only the tooltip's may run.
+async function focusIn(trigger: { element: Element }): Promise<void> {
+    const control = trigger.element.querySelector('button') as HTMLElement
+    const matches = Element.prototype.matches
+    control.matches = ((selector: string) => selector === ':focus-visible' || matches.call(control, selector)) as typeof control.matches
+    control.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await nextTick()
+}
+
 function stubRect(el: HTMLElement, rect: Partial<DOMRect>): void {
     el.getBoundingClientRect = () => ({
         x: 0, y: 0, width: 100, height: 30, top: 0, left: 0, right: 100, bottom: 30,
@@ -98,7 +110,7 @@ describe('TooltipBase', () => {
         const trigger = wrapper.find('.tooltip-trigger')
         stubRect(trigger.element as HTMLElement, { top: 400, left: 400, width: 100, height: 40, bottom: 440, right: 500 })
 
-        await trigger.trigger('focusin')
+        await focusIn(trigger)
         vi.advanceTimersByTime(1)
         await vi.dynamicImportSettled()
 
@@ -116,7 +128,7 @@ describe('TooltipBase', () => {
         const trigger = wrapper.find('.tooltip-trigger')
         stubRect(trigger.element as HTMLElement, { top: 400, left: 400, width: 100, height: 40, bottom: 440, right: 500 })
 
-        await trigger.trigger('focusin')
+        await focusIn(trigger)
         vi.advanceTimersByTime(1)
         await vi.dynamicImportSettled()
         expect(document.querySelector('[role="tooltip"]')).not.toBeNull()
@@ -137,7 +149,7 @@ describe('TooltipBase', () => {
         const trigger = wrapper.find('.tooltip-trigger')
         stubRect(trigger.element as HTMLElement, { top: 400, left: 400, width: 100, height: 40, bottom: 440, right: 500 })
 
-        await trigger.trigger('focusin')
+        await focusIn(trigger)
         vi.advanceTimersByTime(1)
         await vi.dynamicImportSettled()
         expect(document.querySelector('[role="tooltip"]')).not.toBeNull()
@@ -340,7 +352,7 @@ describe('TooltipBase', () => {
 
     it('a single focusin opens at openDelayMs and not before', async () => {
         const { wrapper, trigger } = mountTip()
-        await trigger.trigger('focusin')
+        await focusIn(trigger)
         await advance(149)
         expect(isShown()).toBe(false)
         await advance(1)
@@ -352,7 +364,7 @@ describe('TooltipBase', () => {
         const { wrapper, trigger } = mountTip()
         await trigger.trigger('pointerenter', { pointerType: 'mouse' })
         await advance(50)
-        await trigger.trigger('focusin')
+        await focusIn(trigger)
         expect(vi.getTimerCount()).toBe(1)
         wrapper.unmount()
     })
@@ -361,7 +373,7 @@ describe('TooltipBase', () => {
         const { wrapper, trigger } = mountTip()
         await trigger.trigger('pointerenter', { pointerType: 'mouse' })
         await advance(100)
-        await trigger.trigger('focusin')
+        await focusIn(trigger)
         await advance(149)
         expect(isShown()).toBe(false)
         await advance(1)
@@ -373,7 +385,7 @@ describe('TooltipBase', () => {
         const { wrapper, trigger } = mountTip()
         await trigger.trigger('pointerenter', { pointerType: 'mouse' })
         await advance(50)
-        await trigger.trigger('focusin')
+        await focusIn(trigger)
         await trigger.trigger('pointerleave', { pointerType: 'mouse' })
         await trigger.trigger('focusout')
         expect(vi.getTimerCount()).toBe(0)
@@ -386,9 +398,9 @@ describe('TooltipBase', () => {
         const { wrapper, trigger } = mountTip()
         await trigger.trigger('pointerenter', { pointerType: 'mouse' })
         await advance(50)
-        await trigger.trigger('focusin')
+        await focusIn(trigger)
         await advance(50)
-        await trigger.trigger('focusin')
+        await focusIn(trigger)
         await advance(150)
         expect(isShown()).toBe(true)
         await trigger.trigger('keydown', { key: 'Escape' })
@@ -401,7 +413,7 @@ describe('TooltipBase', () => {
         const { wrapper, trigger } = mountTip()
         await trigger.trigger('pointerenter', { pointerType: 'mouse' })
         await advance(50)
-        await trigger.trigger('focusin')
+        await focusIn(trigger)
         wrapper.unmount()
         expect(vi.getTimerCount()).toBe(0)
     })
@@ -410,7 +422,7 @@ describe('TooltipBase', () => {
         const { wrapper, trigger } = mountTip()
         await trigger.trigger('pointerenter', { pointerType: 'mouse' })
         await advance(150)
-        await trigger.trigger('focusin')
+        await focusIn(trigger)
         expect(isShown()).toBe(true)
         await trigger.trigger('pointerleave', { pointerType: 'mouse' })
         await trigger.trigger('focusout')
@@ -499,5 +511,56 @@ describe('TooltipBase', () => {
         container.remove()
         wrapper.unmount()
         vi.useFakeTimers()
+    })
+})
+
+describe('TooltipBase opens on keyboard focus only (2.9.2)', () => {
+    beforeEach(() => { vi.useFakeTimers() })
+    afterEach(() => { vi.useRealTimers(); document.body.innerHTML = '' })
+
+    it('a focusin from a control that is not :focus-visible does not open the tooltip', async () => {
+        const wrapper = mount(TooltipBase, {
+            props: { content: 'Quiet', openDelayMs: 0 },
+            slots: { default: '<button>Trigger</button>' },
+            attachTo: document.body,
+        })
+        const control = wrapper.find('button').element as HTMLElement
+        // A focus the browser does not call visible, as a script's focus after a mouse click is.
+        control.matches = ((selector: string) => selector === ':focus-visible' ? false : Element.prototype.matches.call(control, selector)) as typeof control.matches
+        control.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+        vi.advanceTimersByTime(500)
+        await nextTick()
+        expect(document.querySelector('[role="tooltip"]')).toBeNull()
+        wrapper.unmount()
+    })
+
+    it('the same control still opens its tooltip under the pointer', async () => {
+        const wrapper = mount(TooltipBase, {
+            props: { content: 'Hovered', openDelayMs: 0 },
+            slots: { default: '<button>Trigger</button>' },
+            attachTo: document.body,
+        })
+        const control = wrapper.find('button').element as HTMLElement
+        control.matches = ((selector: string) => selector === ':focus-visible' ? false : Element.prototype.matches.call(control, selector)) as typeof control.matches
+        await wrapper.find('.tooltip-trigger').trigger('pointerenter', { pointerType: 'mouse' })
+        vi.advanceTimersByTime(1)
+        await nextTick()
+        expect(document.querySelector('[role="tooltip"]')).not.toBeNull()
+        wrapper.unmount()
+    })
+
+    it('where :focus-visible cannot be asked, the tooltip opens on focus as before', async () => {
+        const wrapper = mount(TooltipBase, {
+            props: { content: 'Old browser', openDelayMs: 0 },
+            slots: { default: '<button>Trigger</button>' },
+            attachTo: document.body,
+        })
+        const control = wrapper.find('button').element as HTMLElement
+        control.matches = (() => { throw new Error('unknown selector') }) as typeof control.matches
+        control.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+        vi.advanceTimersByTime(1)
+        await nextTick()
+        expect(document.querySelector('[role="tooltip"]')).not.toBeNull()
+        wrapper.unmount()
     })
 })

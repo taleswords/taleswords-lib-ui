@@ -284,13 +284,38 @@ describe('ModalBase focus', () => {
         expect(document.activeElement).toBe(opener)
     })
 
-    it('mounted open, then unmounted: focus is not moved to the element that had it before', async () => {
+    it('mounted open from a focused button, then unmounted: focus is back on the button', async () => {
         const opener = document.createElement('button')
         document.body.appendChild(opener)
         opener.focus()
         const wrapper = host(three)
         await nextTick()
         expect(document.activeElement).toBe(dialogOf(wrapper))
+        wrapper.unmount()
+        await nextTick()
+        expect(document.activeElement).toBe(opener)
+    })
+
+    it('a consumer that focused another element as the modal closed keeps it', async () => {
+        const opener = document.createElement('button')
+        const other = document.createElement('button')
+        document.body.append(opener, other)
+        opener.focus()
+        const wrapper = host(three)
+        await nextTick()
+        wrapper.unmount()
+        other.focus()
+        await nextTick()
+        expect(document.activeElement).toBe(other)
+    })
+
+    it('an opener that has left the document is not focused', async () => {
+        const opener = document.createElement('button')
+        document.body.appendChild(opener)
+        opener.focus()
+        const wrapper = host(three)
+        await nextTick()
+        opener.remove()
         wrapper.unmount()
         await nextTick()
         expect(document.activeElement).not.toBe(opener)
