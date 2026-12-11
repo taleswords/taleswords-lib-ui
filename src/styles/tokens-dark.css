@@ -16,6 +16,9 @@
     --general-card-bg: var(--color-nord-surface);
     --general-card-border: var(--color-nord-border);
     --general-card-shadow: 0px 6px 18px color-mix(in srgb, var(--color-black) 45%, transparent);
+    --general-floating-border: var(--color-nord-control-border);
+    --general-floating-shadow: 0px 6px 20px color-mix(in srgb, var(--color-black) 45%, transparent);
+    --general-cut-border: var(--color-nord-control-border);
     --general-focus-ring: var(--color-nord-accent);
     --general-focus-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--color-nord-accent) 35%, transparent);
     --general-error-color: var(--color-nord-danger);

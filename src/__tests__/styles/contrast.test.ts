@@ -144,3 +144,35 @@ describe('error text on the info ground meets 4.5:1 (WCAG 1.4.3)', () => {
         expect(contrast('#E06C75', resolveToken('--alert-info-bg', 'dark'))).toBeLessThan(4.5)
     })
 })
+
+/**
+ * Non-text contrast (WCAG 2.2 SC 1.4.11) of chrome that floats over content and of a line at which content is cut,
+ * on the page and on a card, in both themes.
+ */
+
+describe('floating chrome\'s border and a cut line meet 3:1 (WCAG 1.4.11)', () => {
+    for (const theme of ['light', 'dark'] as const) {
+        for (const border of ['--general-floating-border', '--general-cut-border']) {
+            for (const ground of ['--general-body-bg', '--general-card-bg']) {
+                it(`${border} on ${ground} (${theme})`, () => {
+                    const ratio = contrast(resolveToken(border, theme), resolveToken(ground, theme))
+                    expect(ratio).toBeGreaterThanOrEqual(3)
+                })
+            }
+        }
+
+        it(`--general-floating-shadow is declared in the ${theme} theme's own file`, () => {
+            const own = theme === 'dark' ? dark : light
+            expect(own.get('--general-floating-shadow')).toMatch(/^0px \d+px \d+px color-mix\(in srgb, var\(--color-black\) \d+%, transparent\)$/)
+            expect(own.has('--general-floating-border')).toBe(true)
+            expect(own.has('--general-cut-border')).toBe(true)
+        })
+    }
+
+    it('fails for the card border a floating bar wore before 2.10.0 (the test can fail)', () => {
+        for (const ground of ['--general-body-bg', '--general-card-bg']) {
+            expect(contrast('#D6D6D6', resolveToken(ground, 'light'))).toBeLessThan(3)
+            expect(contrast('#454B5E', resolveToken(ground, 'dark'))).toBeLessThan(3)
+        }
+    })
+})
