@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ModalBase, ButtonBase } from '@lib'
+import { ModalBase, ButtonBase, TextboxBase } from '@lib'
 import Section from '../components/Section.vue'
 import Case from '../components/Case.vue'
 import { definePlaygroundPage } from '../composables/usePageContract'
@@ -15,6 +15,9 @@ const showBeforeClose = ref(false)
 const showNested = ref(false)
 const showNestedInner = ref(false)
 const showCustomSlots = ref(false)
+const showMountedOpen = ref(false)
+const formName = ref('')
+const formNote = ref('')
 
 async function confirmClose(): Promise<boolean> {
     return window.confirm('Are you sure you want to close?')
@@ -156,7 +159,31 @@ async function confirmClose(): Promise<boolean> {
 
     <Section title="Accessibility">
         <Case title="Focus Trap" layout="columns">
-            <p>Modals implement focus trapping. Tab cycles through focusable elements within the modal. Escape closes the modal. Focus returns to the trigger element on close.</p>
+            <p>Tab and Shift+Tab stay inside an open modal and wrap at its ends. Escape closes it. Focus returns to the element that had it before the modal opened. The page behind does not scroll while any modal is open.</p>
+        </Case>
+        <Case title="A form in a modal mounted already open" layout="row">
+            <ButtonBase
+                variant="secondary"
+                icon="edit_note"
+                label="Open the mounted-open form"
+                data-testid="open-mounted-modal"
+                @click="showMountedOpen = true"
+            />
+            <!-- Mounted with model-value true, as a consumer's v-if dialog is: set up like a modal opened later. -->
+            <ModalBase
+                v-if="showMountedOpen"
+                :model-value="true"
+                title="Mounted open"
+                test-id="modal-mounted-open"
+                @update:model-value="showMountedOpen = false"
+            >
+                <TextboxBase v-model="formName" placeholder="Name" aria-label="Name" />
+                <TextboxBase v-model="formNote" placeholder="Note" aria-label="Note" />
+                <template #footer="{ close }">
+                    <ButtonBase variant="secondary" label="Cancel" @click="close" />
+                    <ButtonBase variant="primary" label="Save" @click="close" />
+                </template>
+            </ModalBase>
         </Case>
     </Section>
 </template>
