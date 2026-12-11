@@ -40,13 +40,32 @@ const { toasts, removeToast, pauseTimer, resumeTimer } = useToast()
 <style scoped>
 .toast-area {
     position: fixed;
-    top: 1rem;
-    right: 1rem;
+    top: var(--toast-area-top);
+    right: var(--toast-area-right);
+    bottom: var(--toast-area-bottom);
+    left: var(--toast-area-left);
+    max-width: calc(100vw - 2rem);
     z-index: 200;
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
     pointer-events: none;
+}
+
+/* The least width of the stack, held by the area and not by each toast, so that a toast can
+   narrow to the room the page leaves: the strut is as wide as --toast-min-width and never wider
+   than the area. It takes no height (its negative margin cancels the gap after it). */
+.toast-area::before {
+    content: '';
+    flex: none;
+    width: var(--toast-min-width);
+    max-width: 100%;
+    height: 0;
+    margin-bottom: calc(-1 * var(--space-sm));
+}
+
+.toast-area > :deep(.toast) {
+    min-width: 0;
 }
 
 .toast-area > :deep(*) {

@@ -3,6 +3,8 @@ import { mount } from '@vue/test-utils'
 import { axe } from '../axeHelper'
 import ToastArea from '../../notifications/toasts/Area.vue'
 import { useToast } from '../../utils/useToast'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 beforeEach(() => {
     useToast().clearAll()
@@ -145,5 +147,46 @@ describe('useToast pause/resume', () => {
         clearAll()
 
         expect(toasts).toHaveLength(0)
+    })
+})
+
+describe('ToastArea place and width tokens', () => {
+    const read = (path: string): string => readFileSync(resolve(__dirname, '../..', path), 'utf-8')
+    const tokens = read('styles/tokens.css')
+    const area = read('notifications/toasts/Area.vue')
+    const toast = read('notifications/toasts/Base.vue')
+
+    const defaults: Record<string, string> = {
+        '--toast-area-top': '1rem',
+        '--toast-area-right': '1rem',
+        '--toast-area-bottom': 'auto',
+        '--toast-area-left': 'auto',
+        '--toast-min-width': '280px',
+        '--toast-max-width': '420px',
+    }
+
+    it.each(Object.entries(defaults))('declares %s with the default %s', (name, value) => {
+        const match = tokens.match(new RegExp(`${name}\\s*:\\s*([^;]+);`))
+        expect(match?.[1].trim()).toBe(value)
+    })
+
+    it('does not redeclare them in the dark theme', () => {
+        const dark = read('styles/tokens-dark.css')
+        for (const name of Object.keys(defaults)) expect(dark).not.toContain(`${name}:`)
+    })
+
+    it.each(['top', 'right', 'bottom', 'left'])('the area reads its %s from its token', (side) => {
+        expect(area).toMatch(new RegExp(`\\n\\s*${side}:\\s*var\\(--toast-area-${side}\\);`))
+    })
+
+    it('the area holds the least width and a toast inside it may narrow', () => {
+        expect(area).toMatch(/\.toast-area::before\s*\{[^}]*width:\s*var\(--toast-min-width\);[^}]*max-width:\s*100%;/)
+        expect(area).toMatch(/\.toast-area > :deep\(\.toast\)\s*\{[^}]*min-width:\s*0;/)
+    })
+
+    it('a toast reads its widths from the tokens and wraps an unbroken word', () => {
+        expect(toast).toContain('min-width: var(--toast-min-width);')
+        expect(toast).toContain('max-width: var(--toast-max-width);')
+        expect(toast).toMatch(/\.toast__message\s*\{[^}]*overflow-wrap:\s*anywhere;/)
     })
 })
