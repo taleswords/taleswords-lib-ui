@@ -53,8 +53,8 @@ const emit = defineEmits<{
     border-radius: var(--button-border-radius);
     border-left: 4px solid;
     box-shadow: var(--toast-shadow);
-    min-width: 280px;
-    max-width: 420px;
+    min-width: var(--toast-min-width);
+    max-width: var(--toast-max-width);
     font-family: var(--toast-font);
     font-size: var(--toast-size);
 }
@@ -86,6 +86,7 @@ const emit = defineEmits<{
 .toast__message {
     flex: 1;
     line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .toast__dismiss {

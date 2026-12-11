@@ -339,6 +339,14 @@
        Toast
        ────────────────────────────────────────── */
     --toast-shadow: 0px 4px 12px color-mix(in srgb, var(--color-black) 15%, transparent);
+    /* Where the toast area stands and how wide a toast may be. A page sets these on body
+       (the area is teleported there); unset, the area stands at the top right as it always has. */
+    --toast-area-top: 1rem;
+    --toast-area-right: 1rem;
+    --toast-area-bottom: auto;
+    --toast-area-left: auto;
+    --toast-min-width: 280px;
+    --toast-max-width: 420px;
 
     /* ──────────────────────────────────────────
        Navigation Buttons — active = gold

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, onBeforeUnmount } from 'vue'
 import { ButtonBase, BannerArea, useToast, useBanner } from '@lib'
 import Section from '../components/Section.vue'
 import Case from '../components/Case.vue'
@@ -16,6 +17,37 @@ function fireToast(variant: 'info' | 'success' | 'warning' | 'error'): void {
 function firePersistentToast(): void {
     addToast({ message: 'This toast stays until dismissed', variant: 'info', isPersistent: true })
 }
+
+const LONG_MESSAGE = 'The connection was not undone: it could not be removed. Check the two nodes it joins and try again.'
+const UNBROKEN_MESSAGE = 'export-of-the-pawned-blade-act-one-the-pawnshop-at-dusk-final-version-2026-12-11.taleswords.json'
+
+function fireLongToast(): void {
+    addToast({ message: LONG_MESSAGE, variant: 'error', isPersistent: true })
+}
+
+function fireUnbrokenToast(): void {
+    addToast({ message: UNBROKEN_MESSAGE, variant: 'info', isPersistent: true })
+}
+
+// The page places the toast area by setting lib-ui's tokens on body, where the teleported area inherits them.
+const PLACE_TOKENS: Record<string, string> = {
+    '--toast-area-top': '5rem',
+    '--toast-area-right': '3rem',
+    '--toast-area-left': '3rem',
+    '--toast-max-width': '300px',
+}
+
+const isPlaced = ref(false)
+
+function setPlaced(placed: boolean): void {
+    isPlaced.value = placed
+    for (const [token, value] of Object.entries(PLACE_TOKENS)) {
+        if (placed) document.body.style.setProperty(token, value)
+        else document.body.style.removeProperty(token)
+    }
+}
+
+onBeforeUnmount(() => setPlaced(false))
 
 function fireBanner(variant: 'info' | 'success' | 'warning' | 'error'): void {
     addBanner({ message: `This is a ${variant} banner`, variant })
@@ -68,6 +100,21 @@ function fireDontShowAgainBanner(): void {
     </Section>
 
     <Section title="Composition" :full-width="true">
+        <Case title="The area placed by the page" layout="row">
+            <ButtonBase variant="secondary" icon="notes" label="Long Toast" data-testid="toast-long" @click="fireLongToast" />
+            <ButtonBase variant="secondary" icon="link" label="Unbroken Word Toast" data-testid="toast-unbroken" @click="fireUnbrokenToast" />
+            <ButtonBase
+                :variant="isPlaced ? 'primary' : 'secondary'"
+                icon="open_with"
+                :label="isPlaced ? 'Back to the default place' : 'Place the area: 5rem down, 3rem insets, 300px'"
+                data-testid="toast-place"
+                :aria-pressed="isPlaced"
+                @click="setPlaced(!isPlaced)"
+            />
+            <p class="info-ground__note">
+                The page sets --toast-area-top, --toast-area-right, --toast-area-left and --toast-max-width on body. Unset, the area stands at top 1rem, right 1rem, and a toast is 280px to 420px wide.
+            </p>
+        </Case>
         <Case title="Inline Banner Area" layout="columns">
             <p style="margin-bottom: 0.5rem; font-size: 0.8125rem; color: var(--form-field-description-color);">Banners triggered above appear here:</p>
             <BannerArea />
