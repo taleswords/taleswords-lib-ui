@@ -6,7 +6,7 @@ import Case from '../components/Case.vue'
 import { usePlaygroundControls } from '../composables/usePlaygroundControls'
 import { definePlaygroundPage } from '../composables/usePageContract'
 
-definePlaygroundPage({ sections: ['Variants', 'States', 'Density'] })
+definePlaygroundPage({ sections: ['Variants', 'States', 'Composition', 'Density'] })
 
 const { isLoading } = usePlaygroundControls()
 const localLoading = ref(false)
@@ -62,6 +62,29 @@ const localLoading = ref(false)
         </Case>
     </Section>
 
+    <Section title="Composition" :full-width="true">
+        <Case title="Floating chrome: over a card and over the page" layout="columns">
+            <div class="chrome-stage" data-testid="floating-chrome">
+                <div class="chrome-stage__card">A card. It runs on under the bars.</div>
+                <div class="chrome-stage__bar chrome-stage__bar--floating">--general-floating-border, --general-floating-shadow</div>
+                <div class="chrome-stage__bar chrome-stage__bar--card">Before 2.10.0: the card's border, no shadow</div>
+            </div>
+            <p class="chrome-stage__note">
+                The floating border. Light: 3.22:1 on the page, 3.08:1 on a card. Dark: 3.68:1 and 3.17:1.
+                The card's border: 1.39:1 and 1.33:1 (light), 1.54:1 and 1.33:1 (dark).
+            </p>
+        </Case>
+        <Case title="A line at which content is cut" layout="columns">
+            <div class="cut-stage" data-testid="cut-border">
+                <div class="cut-stage__row cut-stage__row--cut">A row. Below it: --general-cut-border</div>
+                <div class="cut-stage__content"><div class="chrome-stage__card">Content, cut at the line.</div></div>
+                <div class="cut-stage__row cut-stage__row--card">A row. Below it: the card's border</div>
+                <div class="cut-stage__content"><div class="chrome-stage__card">Content, cut at the line.</div></div>
+            </div>
+            <p class="chrome-stage__note">--general-cut-border. Light: 3.22:1 on the page. Dark: 3.68:1.</p>
+        </Case>
+    </Section>
+
     <Section title="Density" :full-width="true">
         <Case title="Compact" layout="columns">
             <div data-density="compact">
@@ -72,3 +95,78 @@ const localLoading = ref(false)
         </Case>
     </Section>
 </template>
+
+<style scoped>
+.chrome-stage {
+    position: relative;
+    height: 11rem;
+    padding: 1rem;
+    background: var(--general-body-bg);
+}
+
+.chrome-stage__card {
+    width: 60%;
+    height: 9rem;
+    padding: 0.75rem;
+    border: 1px solid var(--general-card-border);
+    border-radius: 0.5rem;
+    background: var(--general-card-bg);
+    color: var(--general-text-color);
+}
+
+.chrome-stage__bar {
+    position: absolute;
+    left: 30%;
+    right: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    background: var(--general-card-bg);
+    color: var(--general-text-color);
+    font-size: 0.8125rem;
+}
+
+.chrome-stage__bar--floating {
+    top: 3rem;
+    border: 1px solid var(--general-floating-border);
+    box-shadow: var(--general-floating-shadow);
+}
+
+.chrome-stage__bar--card {
+    top: 7rem;
+    border: 1px solid var(--general-card-border);
+}
+
+.chrome-stage__note {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--general-text-color);
+}
+
+.cut-stage {
+    background: var(--general-body-bg);
+    color: var(--general-text-color);
+    font-size: 0.8125rem;
+}
+
+.cut-stage__row {
+    padding: 0.5rem 1rem;
+}
+
+.cut-stage__row--cut {
+    border-bottom: 1px solid var(--general-cut-border);
+}
+
+.cut-stage__row--card {
+    border-bottom: 1px solid var(--general-card-border);
+}
+
+.cut-stage__content {
+    height: 3rem;
+    padding: 0 1rem;
+    overflow: hidden;
+}
+
+.cut-stage__content .chrome-stage__card {
+    margin-top: -1.5rem;
+}
+</style>

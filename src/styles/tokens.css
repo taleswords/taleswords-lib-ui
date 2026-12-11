@@ -40,6 +40,11 @@
     --general-card-bg: var(--color-neutral-100);
     --general-card-border: var(--color-neutral-400);
     --general-card-shadow: 0px 4px 12px color-mix(in srgb, var(--color-black) 5%, transparent);
+    /* Chrome that floats over content (a toolbar, a group of tools): worn together, never drawn as a card */
+    --general-floating-border: var(--color-neutral-950);
+    --general-floating-shadow: 0px 4px 12px color-mix(in srgb, var(--color-black) 10%, transparent);
+    /* The line at which a panning or scrolling surface is cut by a row above it */
+    --general-cut-border: var(--color-neutral-950);
     --general-focus-ring: var(--color-accent-500);
     --general-focus-shadow: 0px 4px 8px color-mix(in srgb, var(--color-black) 10%, transparent);
     --general-error-color: var(--color-danger-400);

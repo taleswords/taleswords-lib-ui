@@ -137,18 +137,21 @@ Disabled must feel:
 | Card     | --general-card-bg | Elevated surface    |
 | Input    | --textbox-bg      | Interactive surface |
 | Dropdown | --dropdown-bg     | Floating surface    |
+| Floating chrome | --general-floating-border, --general-floating-shadow | Controls that lie over content |
 
 Rules:
 
 * Input background must not equal page background.
 * Elevation must be subtle but readable.
 * Borders must support surface definition, not compensate for missing contrast.
+* Floating chrome is the stated exception: it lies over surfaces it cannot choose, a card among them, so its boundary is carried by its border, with its shadow. It is never drawn as a card.
 
 ## Dark Mode
 
 * Uses Nord palette.
 * Text contrast must be > 7:1 wherever possible.
 * Shadows slightly intensified compared to light mode.
+* Floating chrome is the same layer as in light mode, with the same two tokens.
 
 ---
 
@@ -159,6 +162,8 @@ Rules:
 * Badges must pass AA normal text
 * Focus ring must be visible on all surfaces
 * A control's resting boundary ≥ 3:1 against the surface it stands on
+* The boundary of floating chrome ≥ 3:1 against the page and against a card
+* A line at which content is cut ≥ 3:1 against the surface it bounds
 * Disabled elements exempt from AA but must remain readable
 
 No exceptions.
