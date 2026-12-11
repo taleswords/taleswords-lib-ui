@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, watch, nextTick, onBeforeUnmount } from 'vue'
+import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { acquireScrollLock, releaseScrollLock } from './scrollLock'
 import ModalHeader from './components/Header.vue'
 import ModalBody from './components/Body.vue'
 import ModalFooter from './components/Footer.vue'
@@ -46,23 +47,20 @@ const emit = defineEmits<{
 const modalRef = ref<HTMLElement | null>(null)
 let previouslyFocusedElement: HTMLElement | null = null
 
-// ── Scroll lock (reference-counted) ────────────────
+// ── Scroll lock (one count for every modal) ────────
 
-let scrollLockCount = 0
+let holdsScrollLock = false
 
 function lockScroll(): void {
-    scrollLockCount++
-    if (scrollLockCount === 1) {
-        document.body.classList.add('modal-open')
-    }
+    if (holdsScrollLock) return
+    holdsScrollLock = true
+    acquireScrollLock()
 }
 
 function unlockScroll(): void {
-    scrollLockCount--
-    if (scrollLockCount <= 0) {
-        scrollLockCount = 0
-        document.body.classList.remove('modal-open')
-    }
+    if (!holdsScrollLock) return
+    holdsScrollLock = false
+    releaseScrollLock()
 }
 
 // ── Computed class ─────────────────────────────────
@@ -87,11 +85,90 @@ function handleOverlayClick(): void {
     }
 }
 
+// ── Focus: Tab stays inside the dialog ─────────────
+
+const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex], [contenteditable]'
+
+function isTabStop(el: HTMLElement): boolean {
+    if (el.tabIndex < 0) return false
+    if (el.matches(':disabled')) return false
+    if (el.getAttribute('contenteditable') === 'false') return false
+    if (el.closest('[inert]')) return false
+    if (el instanceof HTMLInputElement && el.type === 'hidden') return false
+    // Not rendered (display: none on it or an ancestor) or hidden.
+    if (el.hidden || el.closest('[hidden]')) return false
+    const style = window.getComputedStyle(el)
+    return style.display !== 'none' && style.visibility !== 'hidden'
+}
+
+function tabStops(): HTMLElement[] {
+    const dialog = modalRef.value
+    if (!dialog) return []
+    return Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(isTabStop)
+}
+
+function handleTab(event: KeyboardEvent): void {
+    const dialog = modalRef.value
+    if (!dialog) return
+    const stops = tabStops()
+    if (stops.length === 0) {
+        event.preventDefault()
+        dialog.focus()
+        return
+    }
+    const first = stops[0]
+    const last = stops[stops.length - 1]
+    const active = document.activeElement
+    if (event.shiftKey) {
+        if (active === first || active === dialog) {
+            event.preventDefault()
+            last.focus()
+        }
+    } else if (active === last || active === dialog) {
+        event.preventDefault()
+        first.focus()
+    }
+}
+
 function handleKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && props.closeOnEscape) {
         event.stopPropagation()
         requestClose()
+    } else if (event.key === 'Tab') {
+        handleTab(event)
     }
+}
+
+// ── Opening and closing, however they come about ───
+
+function onOpened(): void {
+    previouslyFocusedElement = document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
+    lockScroll()
+    emit('open')
+    nextTick(() => {
+        const dialog = modalRef.value
+        // A consumer that has already focused a field of its own keeps it.
+        if (dialog && !dialog.contains(document.activeElement)) {
+            dialog.focus()
+        }
+    })
+}
+
+function returnFocus(): void {
+    const target = previouslyFocusedElement
+    previouslyFocusedElement = null
+    if (target && target.isConnected) {
+        nextTick(() => {
+            if (target.isConnected) target.focus()
+        })
+    }
+}
+
+function onClosed(): void {
+    unlockScroll()
+    returnFocus()
 }
 
 // ── Watch modelValue ───────────────────────────────
@@ -100,33 +177,23 @@ watch(
     () => props.modelValue,
     (isOpen) => {
         if (isOpen) {
-            previouslyFocusedElement = document.activeElement instanceof HTMLElement
-                ? document.activeElement
-                : null
-            lockScroll()
-            emit('open')
-            nextTick(() => {
-                modalRef.value?.focus()
-            })
+            onOpened()
         } else {
-            unlockScroll()
+            onClosed()
             emit('close')
-            if (previouslyFocusedElement) {
-                nextTick(() => {
-                    previouslyFocusedElement?.focus()
-                    previouslyFocusedElement = null
-                })
-            }
         }
     },
 )
 
+// A modal mounted already open is set up like one opened later.
+onMounted(() => {
+    if (props.modelValue) onOpened()
+})
+
 // ── Cleanup on unmount ─────────────────────────────
 
 onBeforeUnmount(() => {
-    if (props.modelValue) {
-        unlockScroll()
-    }
+    if (props.modelValue) onClosed()
 })
 
 // ── Expose ─────────────────────────────────────────

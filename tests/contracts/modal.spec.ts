@@ -62,3 +62,83 @@ test.describe('ModalBase contract', () => {
         await expect(outerModal).toBeVisible()
     })
 })
+
+// ── 2.9.1: the keyboard stays in the dialog, the page behind stays still ──
+
+test.describe('ModalBase contract: focus and scroll lock', () => {
+    test.beforeEach(async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 500 })
+        await page.goto('/lib/modals')
+        await expect(page.locator('[data-testid="open-mounted-modal"]')).toBeVisible()
+    })
+
+    const focusIsInside = (page: import('@playwright/test').Page, testId: string) =>
+        page.evaluate((id) => {
+            const dialog = document.querySelector(`[data-testid="${id}"]`)
+            return !!dialog && dialog.contains(document.activeElement)
+        }, testId)
+
+    test('a modal mounted open takes focus; Tab and Shift+Tab never leave it', async ({ page }) => {
+        await page.locator('[data-testid="open-mounted-modal"]').click()
+        const modal = page.locator('[data-testid="modal-mounted-open"]')
+        await expect(modal).toBeVisible()
+        await expect.poll(() => focusIsInside(page, 'modal-mounted-open')).toBe(true)
+
+        // Five stops: the close button, two fields, Cancel, Save. Twice round, and more.
+        const seen = new Set<string>()
+        for (let i = 0; i < 12; i++) {
+            await page.keyboard.press('Tab')
+            expect(await focusIsInside(page, 'modal-mounted-open')).toBe(true)
+            seen.add(await page.evaluate(() => {
+                const dialog = document.querySelector('[data-testid="modal-mounted-open"]')!
+                return String(Array.from(dialog.querySelectorAll('button, input')).indexOf(document.activeElement as Element))
+            }))
+        }
+        expect([...seen].sort()).toEqual(['0', '1', '2', '3', '4'])
+        for (let i = 0; i < 12; i++) {
+            await page.keyboard.press('Shift+Tab')
+            expect(await focusIsInside(page, 'modal-mounted-open')).toBe(true)
+        }
+    })
+
+    test('closing returns focus to the button that opened it', async ({ page }) => {
+        const opener = page.locator('[data-testid="open-mounted-modal"]')
+        await opener.click()
+        await expect(page.locator('[data-testid="modal-mounted-open"]')).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(page.locator('[data-testid="modal-mounted-open"]')).toHaveCount(0)
+        await expect(opener).toBeFocused()
+    })
+
+    test('the page behind is locked while a modal mounted open stands, and released after', async ({ page }) => {
+        const locked = () => page.evaluate(() => ({
+            cls: document.body.classList.contains('modal-open'),
+            overflow: getComputedStyle(document.body).overflow,
+        }))
+        expect((await locked()).cls).toBe(false)
+        await page.locator('[data-testid="open-mounted-modal"]').click()
+        await expect(page.locator('[data-testid="modal-mounted-open"]')).toBeVisible()
+        expect(await locked()).toEqual({ cls: true, overflow: 'hidden' })
+        await page.keyboard.press('Escape')
+        await expect(page.locator('[data-testid="modal-mounted-open"]')).toHaveCount(0)
+        expect((await locked()).cls).toBe(false)
+    })
+
+    test('nested: with the inner closed the page stays locked and Tab stays in the outer', async ({ page }) => {
+        await page.locator('[data-testid="open-nested-modal"]').click()
+        const dialogs = page.getByRole('dialog')
+        await expect(dialogs).toHaveCount(1)
+        await page.getByRole('button', { name: 'Open Inner Modal' }).click()
+        await expect(dialogs).toHaveCount(2)
+        await page.keyboard.press('Escape')
+        await expect(dialogs).toHaveCount(1)
+        expect(await page.evaluate(() => document.body.classList.contains('modal-open'))).toBe(true)
+        for (let i = 0; i < 8; i++) {
+            await page.keyboard.press('Tab')
+            expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true)
+        }
+        await page.keyboard.press('Escape')
+        await expect(dialogs).toHaveCount(0)
+        expect(await page.evaluate(() => document.body.classList.contains('modal-open'))).toBe(false)
+    })
+})
