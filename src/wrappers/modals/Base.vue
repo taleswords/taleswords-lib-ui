@@ -107,9 +107,15 @@ function tabStops(): HTMLElement[] {
     return Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(isTabStop)
 }
 
+// Heard on window, after every listener on the dialog and on document has run: a consumer that
+// handles Tab itself (a dialog that routes Tab into a popup panel it owns, rendered outside the
+// dialog) prevents the default, and this trap then leaves the key alone.
 function handleTab(event: KeyboardEvent): void {
+    if (event.key !== 'Tab' || event.defaultPrevented) return
     const dialog = modalRef.value
     if (!dialog) return
+    // Only a Tab pressed inside this dialog is this dialog's.
+    if (!dialog.contains(document.activeElement)) return
     const stops = tabStops()
     if (stops.length === 0) {
         event.preventDefault()
@@ -134,15 +140,17 @@ function handleKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && props.closeOnEscape) {
         event.stopPropagation()
         requestClose()
-    } else if (event.key === 'Tab') {
-        handleTab(event)
     }
 }
 
 // ── Opening and closing, however they come about ───
 
-function onOpened(): void {
-    previouslyFocusedElement = document.activeElement instanceof HTMLElement
+// `rememberOpener`: a modal opened through modelValue gives focus back to the element that had it,
+// as it always has. A modal mounted already open does not: its consumer owns where focus goes after
+// it is gone (returning it to the opener is a later release's, with the tooltip's focus rule).
+function onOpened(rememberOpener: boolean): void {
+    window.addEventListener('keydown', handleTab)
+    previouslyFocusedElement = rememberOpener && document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null
     lockScroll()
@@ -166,9 +174,9 @@ function returnFocus(): void {
     }
 }
 
-function onClosed(): void {
+function release(): void {
+    window.removeEventListener('keydown', handleTab)
     unlockScroll()
-    returnFocus()
 }
 
 // ── Watch modelValue ───────────────────────────────
@@ -177,23 +185,24 @@ watch(
     () => props.modelValue,
     (isOpen) => {
         if (isOpen) {
-            onOpened()
+            onOpened(true)
         } else {
-            onClosed()
+            release()
             emit('close')
+            returnFocus()
         }
     },
 )
 
 // A modal mounted already open is set up like one opened later.
 onMounted(() => {
-    if (props.modelValue) onOpened()
+    if (props.modelValue) onOpened(false)
 })
 
 // ── Cleanup on unmount ─────────────────────────────
 
 onBeforeUnmount(() => {
-    if (props.modelValue) onClosed()
+    if (props.modelValue) release()
 })
 
 // ── Expose ─────────────────────────────────────────

@@ -271,7 +271,20 @@ describe('ModalBase focus', () => {
         expect(document.activeElement?.id).toBe('b')
     })
 
-    it('mounted open from a focused button, then unmounted: focus is back on the button', async () => {
+    it('opened through modelValue from a focused button, then closed: focus is back on the button', async () => {
+        const opener = document.createElement('button')
+        document.body.appendChild(opener)
+        opener.focus()
+        const wrapper = host(three, { modelValue: false })
+        await wrapper.setProps({ modelValue: true })
+        await nextTick()
+        expect(document.activeElement).toBe(dialogOf(wrapper))
+        await wrapper.setProps({ modelValue: false })
+        await nextTick()
+        expect(document.activeElement).toBe(opener)
+    })
+
+    it('mounted open, then unmounted: focus is not moved to the element that had it before', async () => {
         const opener = document.createElement('button')
         document.body.appendChild(opener)
         opener.focus()
@@ -280,18 +293,7 @@ describe('ModalBase focus', () => {
         expect(document.activeElement).toBe(dialogOf(wrapper))
         wrapper.unmount()
         await nextTick()
-        expect(document.activeElement).toBe(opener)
-    })
-
-    it('closed by modelValue: focus is back on the element that had it', async () => {
-        const opener = document.createElement('button')
-        document.body.appendChild(opener)
-        opener.focus()
-        const wrapper = host(three)
-        await nextTick()
-        await wrapper.setProps({ modelValue: false })
-        await nextTick()
-        expect(document.activeElement).toBe(opener)
+        expect(document.activeElement).not.toBe(opener)
     })
 
     it('Tab on the last stop moves to the first', async () => {
@@ -343,6 +345,19 @@ describe('ModalBase focus', () => {
         expect(document.activeElement?.id).toBe('a')
         tab(wrapper, true)
         expect(document.activeElement?.id).toBe('c')
+    })
+
+    it('a Tab a consumer has already handled is left alone', async () => {
+        const wrapper = host(three)
+        await nextTick()
+        const last = wrapper.find('#c').element as HTMLElement
+        last.focus()
+        // A consumer's own listener on document, as a dialog that owns a teleported panel has.
+        const own = (event: KeyboardEvent) => { if (event.key === 'Tab') event.preventDefault() }
+        document.addEventListener('keydown', own)
+        cleanup.push(() => document.removeEventListener('keydown', own))
+        tab(wrapper)
+        expect(document.activeElement).toBe(last)
     })
 
     it('a dialog with nothing focusable keeps focus on the dialog element', async () => {

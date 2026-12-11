@@ -101,12 +101,12 @@ test.describe('ModalBase contract: focus and scroll lock', () => {
         }
     })
 
-    test('closing returns focus to the button that opened it', async ({ page }) => {
-        const opener = page.locator('[data-testid="open-mounted-modal"]')
+    test('a modal opened through v-model returns focus to the button that opened it', async ({ page }) => {
+        const opener = page.locator('[data-testid="open-basic-modal"]')
         await opener.click()
-        await expect(page.locator('[data-testid="modal-mounted-open"]')).toBeVisible()
+        await expect(page.getByRole('dialog')).toBeVisible()
         await page.keyboard.press('Escape')
-        await expect(page.locator('[data-testid="modal-mounted-open"]')).toHaveCount(0)
+        await expect(page.getByRole('dialog')).toHaveCount(0)
         await expect(opener).toBeFocused()
     })
 
