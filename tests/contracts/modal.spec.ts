@@ -142,3 +142,38 @@ test.describe('ModalBase contract: focus and scroll lock', () => {
         expect(await page.evaluate(() => document.body.classList.contains('modal-open'))).toBe(false)
     })
 })
+
+// ── 2.9.2: a modal mounted open gives focus back, and the opener's tooltip stays away after a mouse close ──
+
+test.describe('ModalBase contract: focus returns to the opener', () => {
+    test.beforeEach(async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 })
+        await page.goto('/lib/modals')
+        await expect(page.locator('[data-testid="open-mounted-modal"]')).toBeVisible()
+    })
+
+    test('opened and closed with the mouse: focus is on the opener and its tooltip is not shown', async ({ page }) => {
+        const opener = page.locator('[data-testid="open-mounted-modal"]')
+        await opener.click()
+        const modal = page.locator('[data-testid="modal-mounted-open"]')
+        await expect(modal).toBeVisible()
+        await modal.getByRole('button', { name: 'Cancel' }).click()
+        await expect(modal).toHaveCount(0)
+        // The pointer leaves whatever it rests on, so only focus could open a tooltip now.
+        await page.mouse.move(0, 0)
+        await expect(opener).toBeFocused()
+        await page.waitForTimeout(400)
+        await expect(page.getByRole('tooltip').filter({ hasText: 'Opens a form' })).toBeHidden()
+    })
+
+    test('opened and closed with the keyboard: focus is on the opener', async ({ page }) => {
+        const opener = page.locator('[data-testid="open-mounted-modal"]')
+        await opener.focus()
+        await page.keyboard.press('Enter')
+        const modal = page.locator('[data-testid="modal-mounted-open"]')
+        await expect(modal).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(modal).toHaveCount(0)
+        await expect(opener).toBeFocused()
+    })
+})

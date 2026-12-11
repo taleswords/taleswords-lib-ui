@@ -27,3 +27,38 @@ test.describe('TooltipBase contract: one pending open', () => {
         await expect(page.getByRole('tooltip').filter({ hasText: TIP })).toBeHidden()
     })
 })
+
+// ── 2.9.2: a tooltip answers keyboard focus, not a script's focus after a mouse action ──
+
+test.describe('TooltipBase contract: keyboard focus only', () => {
+    const TIP = 'Focused by a script'
+
+    test.beforeEach(async ({ page }) => {
+        await page.goto('/lib/tooltips')
+        await expect(page.locator('[data-testid="tooltip-focus-by-script"]')).toBeVisible()
+    })
+
+    test('Tab onto a trigger: the tooltip shows', async ({ page }) => {
+        await page.locator('[data-testid="tooltip-focus-by-script"]').focus()
+        await page.keyboard.press('Tab')
+        await expect(page.locator('[data-testid="tooltip-script-target"]')).toBeFocused()
+        await expect(page.getByRole('tooltip').filter({ hasText: TIP })).toBeVisible()
+    })
+
+    test('a mouse click elsewhere whose handler focuses the trigger: no tooltip; hovering it then shows it', async ({ page }) => {
+        await page.locator('[data-testid="tooltip-focus-by-script"]').click()
+        const target = page.locator('[data-testid="tooltip-script-target"]')
+        await expect(target).toBeFocused()
+        await page.waitForTimeout(400)
+        await expect(page.getByRole('tooltip').filter({ hasText: TIP })).toBeHidden()
+        await target.hover()
+        await expect(page.getByRole('tooltip').filter({ hasText: TIP })).toBeVisible()
+    })
+
+    test('Enter on a button elsewhere whose handler focuses the trigger: the tooltip shows', async ({ page }) => {
+        await page.locator('[data-testid="tooltip-focus-by-script"]').focus()
+        await page.keyboard.press('Enter')
+        await expect(page.locator('[data-testid="tooltip-script-target"]')).toBeFocused()
+        await expect(page.getByRole('tooltip').filter({ hasText: TIP })).toBeVisible()
+    })
+})

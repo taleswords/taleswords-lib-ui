@@ -9,6 +9,10 @@ definePlaygroundPage({ sections: ['Variants', 'States', 'Composition', 'Density'
 
 const placements = ['top', 'bottom', 'left', 'right'] as const
 const isDisabled = ref(false)
+
+function focusScriptTarget(): void {
+    document.querySelector<HTMLElement>('[data-testid="tooltip-script-target"]')?.focus()
+}
 </script>
 
 <template>
@@ -72,6 +76,13 @@ const isDisabled = ref(false)
     </Section>
 
     <Section title="Composition">
+        <Case title="Focus given by a script" layout="row">
+            <ButtonBase label="Focus the other button" variant="secondary" data-testid="tooltip-focus-by-script" @click="focusScriptTarget" />
+            <TooltipBase content="Focused by a script" :open-delay-ms="0" placement="top">
+                <ButtonBase label="Script target" variant="secondary" data-testid="tooltip-script-target" />
+            </TooltipBase>
+            <p>Pressed with the mouse, the first button focuses the second and no tooltip shows. Pressed with Enter or Space, the tooltip shows: the browser calls that focus visible.</p>
+        </Case>
         <Case title="With Custom Delay" layout="row">
             <TooltipBase content="Slow open (500ms)" :open-delay-ms="500" placement="top">
                 <ButtonBase label="Slow open" variant="secondary" />

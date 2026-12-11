@@ -138,7 +138,7 @@ Tooltip-specific requirements:
 * `role="tooltip"`
 * `aria-describedby` wiring
 * Escape dismiss
-* Hover + focus activation
+* Hover + keyboard focus activation
 
 Accessibility regressions are not allowed.
 

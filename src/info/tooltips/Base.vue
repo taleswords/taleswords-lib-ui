@@ -140,7 +140,20 @@ function onPointerLeave(e: PointerEvent): void {
     scheduleClose()
 }
 
-function onFocusIn(): void {
+// A tooltip answers keyboard focus, not every focus: when a script puts focus on the trigger after a
+// mouse or touch action elsewhere (a dialog returning focus to its opener), nobody asked for it.
+// The browser's own judgment is :focus-visible; where it cannot be asked, the tooltip opens.
+function isKeyboardFocus(target: unknown): boolean {
+    if (!(target instanceof Element)) return true
+    try {
+        return target.matches(':focus-visible')
+    } catch {
+        return true
+    }
+}
+
+function onFocusIn(e: FocusEvent): void {
+    if (!isKeyboardFocus(e.target)) return
     scheduleOpen()
 }
 

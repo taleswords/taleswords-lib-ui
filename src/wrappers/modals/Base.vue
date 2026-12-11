@@ -145,12 +145,10 @@ function handleKeydown(event: KeyboardEvent): void {
 
 // ── Opening and closing, however they come about ───
 
-// `rememberOpener`: a modal opened through modelValue gives focus back to the element that had it,
-// as it always has. A modal mounted already open does not: its consumer owns where focus goes after
-// it is gone (returning it to the opener is a later release's, with the tooltip's focus rule).
-function onOpened(rememberOpener: boolean): void {
+// Every modal remembers the element that had focus when it opened, and gives focus back to it.
+function onOpened(): void {
     window.addEventListener('keydown', handleTab)
-    previouslyFocusedElement = rememberOpener && document.activeElement instanceof HTMLElement
+    previouslyFocusedElement = document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null
     lockScroll()
@@ -164,14 +162,22 @@ function onOpened(rememberOpener: boolean): void {
     })
 }
 
+// One tick after the close, and only if the consumer has not moved focus itself: focus is given
+// back when it is nowhere (on body) or still inside the closing dialog, which stays in the document
+// while it fades out. Focus on any other element of the page is the consumer's choice and is kept.
 function returnFocus(): void {
     const target = previouslyFocusedElement
     previouslyFocusedElement = null
-    if (target && target.isConnected) {
-        nextTick(() => {
-            if (target.isConnected) target.focus()
-        })
-    }
+    if (!target || !target.isConnected) return
+    const dialog = modalRef.value
+    nextTick(() => {
+        const active = document.activeElement
+        const consumerMovedIt = active !== null
+            && active !== document.body
+            && active.isConnected
+            && !(dialog && dialog.contains(active))
+        if (!consumerMovedIt && target.isConnected) target.focus()
+    })
 }
 
 function release(): void {
@@ -185,7 +191,7 @@ watch(
     () => props.modelValue,
     (isOpen) => {
         if (isOpen) {
-            onOpened(true)
+            onOpened()
         } else {
             release()
             emit('close')
@@ -196,13 +202,16 @@ watch(
 
 // A modal mounted already open is set up like one opened later.
 onMounted(() => {
-    if (props.modelValue) onOpened(false)
+    if (props.modelValue) onOpened()
 })
 
 // ── Cleanup on unmount ─────────────────────────────
 
 onBeforeUnmount(() => {
-    if (props.modelValue) release()
+    if (props.modelValue) {
+        release()
+        returnFocus()
+    }
 })
 
 // ── Expose ─────────────────────────────────────────

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ModalBase, ButtonBase, TextboxBase } from '@lib'
+import { ModalBase, ButtonBase, TextboxBase, TooltipBase } from '@lib'
 import Section from '../components/Section.vue'
 import Case from '../components/Case.vue'
 import { definePlaygroundPage } from '../composables/usePageContract'
@@ -162,13 +162,15 @@ async function confirmClose(): Promise<boolean> {
             <p>Tab and Shift+Tab stay inside an open modal and wrap at its ends. Escape closes it. Focus returns to the element that had it before the modal opened. The page behind does not scroll while any modal is open.</p>
         </Case>
         <Case title="A form in a modal mounted already open" layout="row">
-            <ButtonBase
-                variant="secondary"
-                icon="edit_note"
-                label="Open the mounted-open form"
-                data-testid="open-mounted-modal"
-                @click="showMountedOpen = true"
-            />
+            <TooltipBase content="Opens a form" :open-delay-ms="0" placement="top">
+                <ButtonBase
+                    variant="secondary"
+                    icon="edit_note"
+                    label="Open the mounted-open form"
+                    data-testid="open-mounted-modal"
+                    @click="showMountedOpen = true"
+                />
+            </TooltipBase>
             <!-- Mounted with model-value true, as a consumer's v-if dialog is: set up like a modal opened later. -->
             <ModalBase
                 v-if="showMountedOpen"
