@@ -41,5 +41,6 @@ With a dialog open, the page behind no longer scrolls, and Tab no longer walks i
 ## Impact
 
 - No API changes
+- The package gains one file, `dist/wrappers/modals/scrollLock.d.ts`: the declaration of the internal module that holds the shared count. It is not exported from the package's entry
 - Backward compatible; `open` now also fires for a modal mounted open
 - Patch release
