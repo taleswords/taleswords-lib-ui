@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test'
 
 test.describe('TableBase contract', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('/tables')
-        await expect(page.locator('[data-testid="page-tables"]')).toBeVisible()
+        await page.goto('/lib/tables')
+        await expect(page.locator('[data-testid="table-sortable"]')).toBeVisible()
     })
 
     test('sorting: click sortable header, row order changes', async ({ page }) => {
@@ -44,7 +44,7 @@ test.describe('TableBase contract', () => {
 
     test('custom cells: BadgeBase renders in status column', async ({ page }) => {
         const customTable = page.locator('[data-testid="table-custom-cells"]')
-        const badge = customTable.locator('.badge-base').first()
+        const badge = customTable.locator('[data-testid="badge-base"]').first()
         await expect(badge).toBeVisible()
     })
 })

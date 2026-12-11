@@ -2,12 +2,12 @@ import { test, expect } from '@playwright/test'
 
 test.describe('Notifications contract', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('/notifications')
-        await expect(page.locator('[data-testid="page-notifications"]')).toBeVisible()
+        await page.goto('/lib/notifications')
+        await expect(page.locator('[data-testid="toast-info"]')).toBeVisible()
     })
 
     test('toast: click info button, toast appears, auto-dismisses', async ({ page }) => {
-        await page.locator('[data-testid="page-notifications"] >> text=Info Toast').click()
+        await page.locator('[data-testid="toast-info"]').click()
 
         const toast = page.locator('[data-testid="toast-area"] [data-testid="toast-base"]')
         await expect(toast.first()).toBeVisible()
@@ -17,7 +17,7 @@ test.describe('Notifications contract', () => {
     })
 
     test('toast hover-pause: hovering keeps toast alive past duration', async ({ page }) => {
-        await page.locator('[data-testid="page-notifications"] >> text=Info Toast').click()
+        await page.locator('[data-testid="toast-info"]').click()
 
         const toast = page.locator('[data-testid="toast-area"] [data-testid="toast-base"]').first()
         await expect(toast).toBeVisible()
@@ -39,7 +39,7 @@ test.describe('Notifications contract', () => {
     })
 
     test('persistent toast stays until dismissed', async ({ page }) => {
-        await page.locator('[data-testid="page-notifications"] >> text=Add Persistent Toast').click()
+        await page.locator('[data-testid="toast-persistent"]').click()
 
         const toast = page.locator('[data-testid="toast-area"] [data-testid="toast-base"]').first()
         await expect(toast).toBeVisible()
@@ -50,25 +50,25 @@ test.describe('Notifications contract', () => {
     })
 
     test('banner: click info button, banner appears, dismiss removes it', async ({ page }) => {
-        await page.locator('[data-testid="page-notifications"] >> text=Info Banner').click()
+        await page.locator('[data-testid="banner-info"]').click()
 
         const banner = page.locator('[data-testid="banner-base"]').first()
         await expect(banner).toBeVisible()
 
         // Click the dismiss button on the banner
-        const dismissBtn = banner.locator('.banner__dismiss')
+        const dismissBtn = banner.getByRole('button', { name: 'Dismiss banner' })
         await dismissBtn.click()
 
         await expect(banner).not.toBeVisible()
     })
 
     test('dont-show-again banner action is visible', async ({ page }) => {
-        await page.locator("[data-testid=\"page-notifications\"] >> text=Add Banner with Don't Show Again").click()
+        await page.locator('[data-testid="banner-dont-show"]').click()
 
         const banner = page.locator('[data-testid="banner-base"]').first()
         await expect(banner).toBeVisible()
 
-        const dontShowBtn = banner.locator('.banner__dont-show-again')
+        const dontShowBtn = banner.getByRole('button', { name: "Don't show again" })
         await expect(dontShowBtn).toBeVisible()
     })
 })

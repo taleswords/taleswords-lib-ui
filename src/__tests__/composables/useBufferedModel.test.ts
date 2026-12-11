@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { ref, nextTick, defineComponent, h } from 'vue'
+import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useBufferedModel } from '../../composables/useBufferedModel'
 
@@ -59,19 +59,7 @@ describe('useBufferedModel', () => {
     })
 
     it('syncs displayValue with modelValue on blur', () => {
-        const emit = vi.fn()
-        const props = { modelValue: 'initial' }
-
-        const component = defineComponent({
-            setup() {
-                return useBufferedModel(props, emit)
-            },
-            render() {
-                return h('div')
-            },
-        })
-
-        const wrapper = mount(component)
+        const { wrapper, props } = createWrapper('initial')
 
         wrapper.vm.onFocus()
         const event = { target: { value: 'edited' } } as unknown as Event
