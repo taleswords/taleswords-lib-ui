@@ -168,7 +168,9 @@ export function calculateFloatingPosition(
     options: FloatingOptions,
 ): FloatingResult {
     const { offset, collisionPadding, flip, shift, arrowSize } = options
-    let { side, align } = parsePlacement(options.placement)
+    const parsed = parsePlacement(options.placement)
+    let side = parsed.side
+    const align = parsed.align
 
     // Compute initial position
     let pos = computePosition(triggerRect, floatingRect, side, align, offset)
