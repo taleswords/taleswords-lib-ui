@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, provide } from 'vue'
+import { FormFieldKey } from './context'
 
 export interface ValidationEntry {
     hasError: boolean
@@ -42,6 +43,11 @@ const errorMessages = computed<string[]>(() => {
 })
 
 const hasError = computed(() => errorMessages.value.length > 0)
+
+// What the star tells the eye, told to the control inside: lib-ui's inputs write aria-required from it.
+const isRequired = computed(() => Boolean(props.label) && !props.isOptional && !props.display)
+
+provide(FormFieldKey, { isRequired })
 </script>
 
 <template>

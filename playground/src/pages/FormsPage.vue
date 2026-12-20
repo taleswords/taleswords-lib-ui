@@ -74,6 +74,23 @@ const roleOptions: DropdownOption<string>[] = [
                 <CheckboxBase v-model="agree" label="I agree to the terms" has-error />
             </FormField>
         </Case>
+        <Case title="Required, said to assistive technology" layout="columns">
+            <div data-testid="field-required">
+                <FormField label="Name" description="The star is shown; the input carries aria-required=&quot;true&quot;.">
+                    <TextboxBase placeholder="Required..." />
+                </FormField>
+            </div>
+            <div data-testid="field-optional">
+                <FormField label="Nickname" is-optional description="No star; the input carries no aria-required.">
+                    <TextboxBase placeholder="Optional..." />
+                </FormField>
+            </div>
+            <div data-testid="field-required-checkbox">
+                <FormField label="Terms" description="A checkbox in a required field carries aria-required=&quot;true&quot;.">
+                    <CheckboxBase v-model="agree" label="I agree to the terms" />
+                </FormField>
+            </div>
+        </Case>
         <Case title="Error text and required star contrast" layout="columns">
             <div class="field-ground field-ground--page" data-testid="field-error-on-page">
                 <FormField label="Username" :validation-data="{ hasError: true, message: 'Username is required' }">

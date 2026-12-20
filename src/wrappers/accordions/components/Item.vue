@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, onBeforeUnmount } from 'vue'
 import { AccordionKey } from '../context'
 import type { AccordionContext } from '../context'
 import { uid } from '../../../utils/uid'
@@ -30,6 +30,7 @@ const props = withDefaults(defineProps<AccordionItemProps>(), {
 
 const accordion = inject<AccordionContext>(AccordionKey)
 accordion?.register(props.id)
+onBeforeUnmount(() => accordion?.unregister(props.id))
 
 // ── IDs ────────────────────────────────────────────
 

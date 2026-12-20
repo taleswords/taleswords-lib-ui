@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { TabsBase, ButtonBase } from '@lib'
 import type { TabItem } from '@lib'
 import Section from '../components/Section.vue'
@@ -48,6 +48,13 @@ const overflowTabLast = ref('log')
 const fitsTab = ref('overview')
 
 const iconActiveTab = ref('home')
+const iconSecondTab = ref('profile')
+const relabelTab = ref('player')
+const isLongLabel = ref(false)
+const relabelTabs = computed<TabItem[]>(() => [
+    { id: 'inspector', label: 'Inspector' },
+    { id: 'player', label: isLongLabel.value ? 'Player, with a much longer label' : 'Player' },
+])
 const disabledActiveTab = ref('active-1')
 </script>
 
@@ -141,6 +148,31 @@ const disabledActiveTab = ref('active-1')
                         <p>Active: {{ current }}</p>
                     </template>
                 </TabsBase>
+            </div>
+        </Case>
+        <Case title="The underline follows its tab: icons, the second tab active at mount" layout="columns">
+            <div data-testid="tabs-icon-second" style="width: 600px;">
+                <TabsBase v-model="iconSecondTab" :tabs="iconTabs">
+                    <template #default="{ activeTab: current }">
+                        <p>Active: {{ current }}. The underline lies under its tab also when the icon font arrives late.</p>
+                    </template>
+                </TabsBase>
+            </div>
+        </Case>
+        <Case title="The underline follows its tab: a label changed in place" layout="columns">
+            <div data-testid="tabs-relabel" style="width: 600px;">
+                <TabsBase v-model="relabelTab" :tabs="relabelTabs">
+                    <template #default="{ activeTab: current }">
+                        <p>Active: {{ current }}</p>
+                    </template>
+                </TabsBase>
+                <ButtonBase
+                    variant="secondary"
+                    size="small"
+                    :label="isLongLabel ? 'Shorten the label' : 'Lengthen the label'"
+                    data-testid="tabs-relabel-toggle"
+                    @click="isLongLabel = !isLongLabel"
+                />
             </div>
         </Case>
     </Section>

@@ -2,9 +2,12 @@
 import { AccordionBase, AccordionItem, BadgeBase, ButtonBase } from '@lib'
 import Section from '../components/Section.vue'
 import Case from '../components/Case.vue'
+import { ref } from 'vue'
 import { definePlaygroundPage } from '../composables/usePageContract'
 
 definePlaygroundPage({ sections: ['Variants', 'States', 'Composition', 'Density', 'Accessibility'], isInteractive: true })
+
+const allAccordion = ref<{ expandAll: () => void; collapseAll: () => void } | null>(null)
 </script>
 
 <template>
@@ -64,6 +67,19 @@ definePlaygroundPage({ sections: ['Variants', 'States', 'Composition', 'Density'
     </Section>
 
     <Section title="States" :full-width="true">
+        <Case title="Expand all, collapse all" layout="columns">
+            <div data-testid="accordion-expand-all">
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
+                    <ButtonBase variant="secondary" size="small" label="Expand all" data-testid="accordion-expand-all-button" @click="allAccordion?.expandAll()" />
+                    <ButtonBase variant="secondary" size="small" label="Collapse all" data-testid="accordion-collapse-all-button" @click="allAccordion?.collapseAll()" />
+                </div>
+                <AccordionBase ref="allAccordion" allow-multiple>
+                    <AccordionItem id="all-1" title="Section A">Content A.</AccordionItem>
+                    <AccordionItem id="all-2" title="Section B">Content B.</AccordionItem>
+                    <AccordionItem id="all-3" title="Section C">Content C.</AccordionItem>
+                </AccordionBase>
+            </div>
+        </Case>
         <Case title="Disabled Item" layout="columns">
             <AccordionBase>
                 <AccordionItem id="dis-1" title="Enabled Item">
