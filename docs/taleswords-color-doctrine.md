@@ -236,6 +236,7 @@ Links:
 * Active: darker blue
 * Never red
 * Never gold
+* On an alert ground a link takes that ground's link token and is always underlined
 
 Links represent information, not commitment.
 

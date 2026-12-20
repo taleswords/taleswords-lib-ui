@@ -78,6 +78,24 @@ definePlaygroundPage({ sections: ['Variants', 'Sizes', 'Density'], isInteractive
             <ButtonBase variant="danger" label="Danger" is-disabled />
             <ButtonBase variant="ghost" label="Ghost" is-disabled />
         </Case>
+        <Case title="Disabled primary contrast" layout="row">
+            <div class="ghost-danger-ground ghost-danger-ground--card" data-testid="primary-disabled-contrast">
+                <ButtonBase variant="primary" label="Send report" />
+                <ButtonBase variant="primary" label="Send report" is-disabled />
+                <span class="ghost-danger-ground__note">
+                    Enabled beside disabled. The disabled label on its ground. Light: 6.80:1. Dark: 4.77:1.
+                </span>
+            </div>
+        </Case>
+        <Case title="Danger hover contrast" layout="row">
+            <div class="ghost-danger-ground ghost-danger-ground--card" data-testid="danger-hover-contrast">
+                <ButtonBase variant="danger" label="Delete" />
+                <span class="danger-hover-swatch" aria-hidden="true">Delete</span>
+                <span class="ghost-danger-ground__note">
+                    At rest, and the hover's ground and label held still. Both themes: 4.98:1 at rest, 6.57:1 on hover.
+                </span>
+            </div>
+        </Case>
     </Section>
 
     <Section title="As Link">
@@ -120,5 +138,17 @@ definePlaygroundPage({ sections: ['Variants', 'Sizes', 'Density'], isInteractive
 .ghost-danger-ground__note {
     font-size: 0.8125rem;
     color: var(--general-text-color);
+}
+
+.danger-hover-swatch {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border-radius: var(--button-border-radius);
+    background: var(--button-danger-bg-hover);
+    color: var(--button-danger-text);
+    box-shadow: var(--button-danger-shadow-hover);
+    font-family: var(--button-font);
+    font-weight: var(--button-weight);
 }
 </style>
