@@ -47,6 +47,7 @@
     --color-success-300: #A5D6A7;
     --color-success-400: #4CAF50;
     --color-success-500: #2A9D8F;
+    --color-success-550: #20776D; /* the teal as small text on a light ground: 4.5:1 on neutral-50 to neutral-200 */
     --color-success-600: #1B5E20;
 
     /* Warning (amber) */

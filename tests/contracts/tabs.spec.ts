@@ -126,3 +126,49 @@ test.describe('TabsBase contract: opening and fitting', () => {
         await expect(box.locator('.tabs-base__edge')).toHaveCount(0)
     })
 })
+
+test.describe('TabsBase contract: the underline follows its tab (2.13.0)', () => {
+    async function lineAndTab(box: Locator) {
+        const tab = await box.locator('.tabs-base__tab--active').boundingBox()
+        const line = await box.locator('.tabs-base__indicator').boundingBox()
+        if (!tab || !line) throw new Error('no box')
+        return { tab, line }
+    }
+
+    test('an icon font that arrives late: the underline is under the active tab, left edge and width', async ({ page }) => {
+        // Hold the icon font back: until it arrives a tab holds its icon's name as text and is wider.
+        let release: () => void = () => {}
+        const held = new Promise<void>((resolve) => { release = resolve })
+        await page.route(/material-symbols.*\.woff2/i, async (route) => {
+            await held
+            await route.continue()
+        })
+        await page.goto('/lib/tabs', { waitUntil: 'domcontentloaded' })
+        const box = page.locator('[data-testid="tabs-icon-second"]')
+        await expect(box.locator('.tabs-base__indicator')).toBeVisible()
+        await page.waitForTimeout(500)
+        const before = await lineAndTab(box)
+
+        release()
+        await page.waitForFunction(() => document.fonts.check('24px "Material Symbols Rounded"'))
+        // The tab has shrunk: this is the case that left the underline behind before 2.13.0.
+        await expect.poll(async () => (await lineAndTab(box)).tab.width).toBeLessThan(before.tab.width - 5)
+        await expect.poll(async () => {
+            const { tab, line } = await lineAndTab(box)
+            return Math.abs(line.x - tab.x) <= 1 && Math.abs(line.width - tab.width) <= 1
+        }).toBe(true)
+    })
+
+    test('a label changed in place moves the underline with it', async ({ page }) => {
+        await page.goto('/lib/tabs')
+        const box = page.locator('[data-testid="tabs-relabel"]')
+        await expect(box.locator('.tabs-base__indicator')).toBeVisible()
+        const before = await lineAndTab(box)
+        await box.locator('[data-testid="tabs-relabel-toggle"]').click()
+        await expect.poll(async () => (await lineAndTab(box)).tab.width).toBeGreaterThan(before.tab.width + 20)
+        await expect.poll(async () => {
+            const { tab, line } = await lineAndTab(box)
+            return Math.abs(line.x - tab.x) <= 1 && Math.abs(line.width - tab.width) <= 1
+        }).toBe(true)
+    })
+})

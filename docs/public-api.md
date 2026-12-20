@@ -11,9 +11,9 @@
 | Component | Props | Emits | Slots |
 |-----------|-------|-------|-------|
 | **ButtonBase** | `variant?: ButtonVariant` (`'default'`), `size?: ButtonSize` (`'medium'`), `icon?: string`, `iconPosition?: 'left'\|'right'` (`'left'`), `isDisabled?: boolean`, `label?: string`, `href?: string`, `to?: string\|object` | `click` | `default` |
-| **TextboxBase** | `modelValue?: string` (`''`), `type?: TextboxType` (`'text'`), `placeholder?: string`, `isDisabled?: boolean`, `isReadonly?: boolean`, `hasError?: boolean`, `autocomplete?: string`, `maxlength?: number`, `min?: string`, `max?: string`, `multiline?: boolean` (`false`), `rows?: number`, `autosize?: boolean` (`false`) | `update:modelValue`, `blur`, `focus` | — |
+| **TextboxBase** | `modelValue?: string` (`''`), `type?: TextboxType` (`'text'`), `placeholder?: string`, `isDisabled?: boolean`, `isReadonly?: boolean`, `hasError?: boolean`, `isRequired?: boolean` (not set: a `FormField` around it decides), `autocomplete?: string`, `maxlength?: number`, `min?: string`, `max?: string`, `multiline?: boolean` (`false`), `rows?: number`, `autosize?: boolean` (`false`) | `update:modelValue`, `blur`, `focus` | — |
 | **CheckboxInput** | `isChecked?: boolean`, `isDisabled?: boolean`, `hasError?: boolean` | — | — |
-| **CheckboxBase** | `modelValue?: boolean`, `label?: string`, `isDisabled?: boolean`, `hasError?: boolean` | `update:modelValue` | — |
+| **CheckboxBase** | `modelValue?: boolean`, `label?: string`, `isDisabled?: boolean`, `hasError?: boolean`, `isRequired?: boolean` (not set: a `FormField` around it decides) | `update:modelValue` | — |
 | **Radio** | `modelValue?: string`, `value: string` (required), `name: string` (required), `label?: string`, `isDisabled?: boolean`, `hasError?: boolean` | `update:modelValue` | — |
 | **Switch** | `modelValue?: boolean`, `label?: string`, `size?: SwitchSize` (`'medium'`), `isDisabled?: boolean` | `update:modelValue` | — |
 
@@ -32,6 +32,8 @@
 | Component | Props | Emits | Slots |
 |-----------|-------|-------|-------|
 | **FormField** | `label?: string`, `description?: string`, `isOptional?: boolean`, `display?: boolean` (`false`), `validationData?: ValidationEntry\|ValidationEntry[]\|Record` | — | `default`, `label-suffix` |
+
+A `FormField` that shows its required star (a `label`, not `isOptional`, not `display`) tells the `TextboxBase` or `CheckboxBase` inside it, which writes `aria-required="true"`. Other controls are not reached.
 
 ### Composed — Dropdown
 

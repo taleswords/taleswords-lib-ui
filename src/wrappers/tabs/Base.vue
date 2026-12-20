@@ -109,6 +109,18 @@ function refresh(): void {
 
 let resizeObserver: InstanceType<typeof window.ResizeObserver> | null = null
 
+/* The list AND every tab are watched: a tab can change its width inside a list that keeps its own
+   (an icon font or a text face arriving after the first paint, a label changed in place), and the
+   indicator is measured from the tab. */
+function observeTabs(): void {
+    if (!resizeObserver || !tabListRef.value) return
+    resizeObserver.disconnect()
+    resizeObserver.observe(tabListRef.value)
+    tabListRef.value.querySelectorAll<HTMLElement>('[role="tab"]').forEach((tab) => {
+        resizeObserver?.observe(tab)
+    })
+}
+
 onMounted(() => {
     nextTick(() => {
         revealActiveTab()
@@ -116,7 +128,7 @@ onMounted(() => {
     })
     if (tabListRef.value && typeof window.ResizeObserver === 'function') {
         resizeObserver = new window.ResizeObserver(refresh)
-        resizeObserver.observe(tabListRef.value)
+        observeTabs()
     }
 })
 
@@ -133,7 +145,10 @@ watch(() => props.modelValue, () => {
 })
 
 watch(() => props.tabs, () => {
-    nextTick(refresh)
+    nextTick(() => {
+        observeTabs()
+        refresh()
+    })
 }, { deep: true })
 
 // ── Keyboard ───────────────────────────────────────

@@ -74,6 +74,41 @@ const roleOptions: DropdownOption<string>[] = [
                 <CheckboxBase v-model="agree" label="I agree to the terms" has-error />
             </FormField>
         </Case>
+        <Case title="Required, said to assistive technology" layout="columns">
+            <div data-testid="field-required">
+                <FormField label="Name" description="The star is shown; the input carries aria-required=&quot;true&quot;.">
+                    <TextboxBase placeholder="Required..." />
+                </FormField>
+            </div>
+            <div data-testid="field-optional">
+                <FormField label="Nickname" is-optional description="No star; the input carries no aria-required.">
+                    <TextboxBase placeholder="Optional..." />
+                </FormField>
+            </div>
+            <div data-testid="field-required-checkbox">
+                <FormField label="Terms" description="A checkbox in a required field carries aria-required=&quot;true&quot;.">
+                    <CheckboxBase v-model="agree" label="I agree to the terms" />
+                </FormField>
+            </div>
+        </Case>
+        <Case title="Error text and required star contrast" layout="columns">
+            <div class="field-ground field-ground--page" data-testid="field-error-on-page">
+                <FormField label="Username" :validation-data="{ hasError: true, message: 'Username is required' }">
+                    <TextboxBase model-value="" has-error placeholder="Enter username..." />
+                </FormField>
+                <p class="field-ground__note">
+                    On the page. Error text and star. Light: 4.77:1. Dark: 6.21:1.
+                </p>
+            </div>
+            <div class="field-ground field-ground--card" data-testid="field-error-on-card">
+                <FormField label="Username" :validation-data="{ hasError: true, message: 'Username is required' }">
+                    <TextboxBase model-value="" has-error placeholder="Enter username..." />
+                </FormField>
+                <p class="field-ground__note">
+                    On a card. Error text and star. Light: 4.57:1. Dark: 5.36:1.
+                </p>
+            </div>
+        </Case>
     </Section>
 
     <Section title="Composition">
@@ -142,3 +177,25 @@ const roleOptions: DropdownOption<string>[] = [
         </Case>
     </Section>
 </template>
+
+<style scoped>
+.field-ground {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    max-width: 28rem;
+}
+
+.field-ground--page {
+    background: var(--general-body-bg);
+}
+
+.field-ground--card {
+    background: var(--general-card-bg);
+}
+
+.field-ground__note {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--general-text-color);
+}
+</style>
