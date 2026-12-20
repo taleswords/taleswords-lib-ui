@@ -180,6 +180,9 @@ function isSelected(option: DropdownMenuOption): boolean {
 
 .dropdown-menu__option--active {
     background-color: var(--dropdown-item-hover-bg);
+    /* Inside the row, so the panel's overflow does not cut it. A hovered row has the band alone. */
+    outline: 2px solid var(--dropdown-item-active-ring);
+    outline-offset: -2px;
 }
 
 .dropdown-menu__option--selected {

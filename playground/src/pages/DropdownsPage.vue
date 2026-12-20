@@ -21,6 +21,15 @@ const rowDate = ref('')
 const rowCompactValue = ref<string | undefined>(undefined)
 const rowCompactText = ref('')
 const rowCompactDate = ref('')
+const endWideValue = ref<string | undefined>(undefined)
+const endNarrowValue = ref<string | undefined>(undefined)
+const typedValue = ref<string | undefined>(undefined)
+
+const longOptions: DropdownOption<string>[] = [
+    { value: 'one', label: 'A label much wider than its trigger, one' },
+    { value: 'two', label: 'A label much wider than its trigger, two' },
+    { value: 'three', label: 'A label much wider than its trigger, three' },
+]
 
 const basicOptions: DropdownOption<string>[] = [
     { value: 'apple', label: 'Apple' },
@@ -123,6 +132,52 @@ const customOptions: DropdownOption<string>[] = [
                 has-error
             />
         </Case>
+        <Case title="End-aligned placement" layout="columns">
+            <div class="end-aligned">
+                <div class="end-aligned__narrow">
+                    <DropdownBase
+                        v-model="endWideValue"
+                        :options="longOptions"
+                        placement="bottom-end"
+                        placeholder="Wide panel"
+                        test-id="dropdown-end-wide"
+                    />
+                </div>
+                <DropdownBase
+                    v-model="endNarrowValue"
+                    :options="basicOptions"
+                    placement="bottom-end"
+                    placeholder="A trigger wider than its options"
+                    test-id="dropdown-end-narrow"
+                />
+            </div>
+            <p class="danger-item-note">
+                placement="bottom-end": the panel's end edge meets the trigger's end edge; near the bottom of the
+                window it opens above and keeps that edge.
+            </p>
+        </Case>
+        <Case title="Type, then Enter" layout="columns">
+            <DropdownBase
+                v-model="typedValue"
+                :options="basicOptions"
+                has-search
+                placeholder="Open, type 'an', press Enter..."
+                test-id="dropdown-typed"
+            />
+        </Case>
+        <Case title="The active row" layout="columns">
+            <div class="danger-item-panel" data-testid="dropdown-active-row">
+                <div class="danger-item-panel__row">A row at rest</div>
+                <div class="danger-item-panel__row active-row-demo--hovered">A hovered row: the band alone</div>
+                <div class="danger-item-panel__row active-row-demo--active">The active row: the band and the ring</div>
+                <div class="danger-item-panel__row active-row-demo--selected">A selected row</div>
+                <div class="danger-item-panel__row active-row-demo--selected active-row-demo--ring">A selected row, active</div>
+            </div>
+            <p class="danger-item-note">
+                --dropdown-item-active-ring. Light: 4.40:1 on the panel, 4.03:1 on the band, 4.23:1 on a selected row.
+                Dark: 5.03:1, 4.31:1, 3.90:1. The band alone: 1.09:1 (light), 1.17:1 (dark).
+            </p>
+        </Case>
         <Case title="A red item" layout="columns">
             <div class="danger-item-panel" data-testid="dropdown-danger-item">
                 <div class="danger-item-panel__row">Rename</div>
@@ -198,7 +253,7 @@ const customOptions: DropdownOption<string>[] = [
 
 <style scoped>
 .danger-item-panel {
-    max-width: 16rem;
+    max-width: 20rem;
     padding: 0.25em 0;
     border: 1px solid var(--dropdown-border);
     border-radius: var(--button-border-radius);
@@ -220,6 +275,39 @@ const customOptions: DropdownOption<string>[] = [
 .danger-item-panel__row--highlighted {
     background: var(--dropdown-item-hover-bg);
     color: var(--dropdown-item-danger-color-hover);
+}
+
+.end-aligned {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+    max-width: 28rem;
+}
+
+.end-aligned__narrow {
+    width: 9rem;
+}
+
+.active-row-demo--hovered {
+    background: var(--dropdown-item-hover-bg);
+}
+
+.active-row-demo--active {
+    background: var(--dropdown-item-hover-bg);
+    outline: 2px solid var(--dropdown-item-active-ring);
+    outline-offset: -2px;
+}
+
+.active-row-demo--selected {
+    font-weight: 600;
+    background: var(--dropdown-item-bg-selected);
+    color: var(--dropdown-item-text-selected);
+}
+
+.active-row-demo--ring {
+    outline: 2px solid var(--dropdown-item-active-ring);
+    outline-offset: -2px;
 }
 
 .danger-item-note {

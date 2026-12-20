@@ -305,3 +305,37 @@ describe('2.11.0 text colours meet 4.5:1 (WCAG 1.4.3)', () => {
         expect(contrast('#EF9A9A', resolveToken('--dropdown-item-hover-bg', 'dark'))).toBeLessThan(4.5)
     })
 })
+
+/**
+ * 2.12.0: the ring of a dropdown's active row (WCAG 2.2 SC 1.4.11), on every ground a row can have.
+ */
+describe('the dropdown\'s active row ring meets 3:1 (WCAG 1.4.11)', () => {
+    for (const theme of ['light', 'dark'] as const) {
+        it(`--dropdown-item-active-ring on the panel (${theme})`, () => {
+            expect(contrast(resolveToken('--dropdown-item-active-ring', theme), resolveToken('--dropdown-bg', theme)))
+                .toBeGreaterThanOrEqual(3)
+        })
+
+        it(`--dropdown-item-active-ring on the active band (${theme})`, () => {
+            expect(contrast(resolveToken('--dropdown-item-active-ring', theme), resolveToken('--dropdown-item-hover-bg', theme)))
+                .toBeGreaterThanOrEqual(3)
+        })
+
+        it(`--dropdown-item-active-ring on a selected row (${theme})`, () => {
+            const { hex, share } = tint('--dropdown-item-bg-selected', theme)
+            const selected = composite(hex, share, resolveToken('--dropdown-bg', theme))
+            expect(contrast(resolveToken('--dropdown-item-active-ring', theme), selected)).toBeGreaterThanOrEqual(3)
+        })
+
+        it(`the band alone does not tell the active row (${theme}): the test can fail`, () => {
+            expect(contrast(resolveToken('--dropdown-item-hover-bg', theme), resolveToken('--dropdown-bg', theme)))
+                .toBeLessThan(3)
+        })
+    }
+
+    it('fails in the dark theme for the focus ring\'s own blue on a selected row (the reason for the brighter one)', () => {
+        const { hex, share } = tint('--dropdown-item-bg-selected', 'dark')
+        const selected = composite(hex, share, resolveToken('--dropdown-bg', 'dark'))
+        expect(contrast(resolveToken('--general-focus-ring', 'dark'), selected)).toBeLessThan(3)
+    })
+})

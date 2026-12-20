@@ -310,6 +310,8 @@
     --dropdown-border: var(--color-neutral-400);
     --dropdown-shadow: 0px 4px 12px color-mix(in srgb, var(--color-black) 10%, transparent);
     --dropdown-item-hover-bg: var(--color-neutral-200);
+    /* The ring of the row the keyboard stands on: 3:1 on the panel, on the band and on a selected row */
+    --dropdown-item-active-ring: var(--color-accent-500);
     --dropdown-item-color: var(--color-neutral-1300);
     --dropdown-item-danger-color: var(--color-danger-350);
     --dropdown-item-danger-color-hover: var(--color-danger-500);
