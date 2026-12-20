@@ -141,16 +141,17 @@ onBeforeUnmount(() => {
 function updatePosition(): void {
     if (!isOpen.value || !triggerWrapperRef.value || !menuContainerRef.value) return
     const triggerRect = triggerWrapperRef.value.getBoundingClientRect()
+    // The least width first: an end alignment is computed from the width the panel keeps.
+    menuContainerRef.value.style.minWidth = `${triggerRect.width}px`
     const menuRect = menuContainerRef.value.getBoundingClientRect()
     const pos = calculateFloatingPosition(
         triggerRect,
         menuRect,
         { width: window.innerWidth, height: window.innerHeight },
-        { placement: 'bottom-start', offset: props.offset, collisionPadding: 0, flip: true, shift: true },
+        { placement: props.placement, offset: props.offset, collisionPadding: 0, flip: true, shift: true },
     )
     menuContainerRef.value.style.top = `${pos.y}px`
     menuContainerRef.value.style.left = `${pos.x}px`
-    menuContainerRef.value.style.minWidth = `${triggerRect.width}px`
 }
 
 onMounted(() => {
@@ -248,11 +249,29 @@ function handleClear(): void {
     emit('clear')
 }
 
+/** While a query stands, the first enabled match is the active row: the row Enter will choose is shown. */
+function activateFirstMatch(): void {
+    const opts = filteredOptions.value
+    const first = opts.findIndex((opt) => !opt.isDisabled)
+    if (first === activeIndex.value && first === -1) return
+    activeIndex.value = first
+    emit('active-option-changed', first >= 0 ? (opts[first] as DropdownOption<unknown>) : null)
+}
+
 function handleSearchUpdate(query: string): void {
     searchQuery.value = query
-    activeIndex.value = -1
+    if (query) {
+        activateFirstMatch()
+    } else {
+        activeIndex.value = -1
+    }
     emit('search', query)
 }
+
+// The options changed under a standing query (a consumer that filters on `search`).
+watch(() => props.options, () => {
+    if (isOpen.value && searchQuery.value) activateFirstMatch()
+})
 
 function handleKeydown(event: KeyboardEvent): void {
     if (!isOpen.value) {

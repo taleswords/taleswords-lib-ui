@@ -265,6 +265,7 @@
     --dropdown-border: var(--color-nord-deep-border);
     --dropdown-shadow: 0px 6px 20px color-mix(in srgb, var(--color-black) 45%, transparent);
     --dropdown-item-hover-bg: var(--color-nord-deep-border);
+    --dropdown-item-active-ring: var(--color-nord-frost);
     --dropdown-item-color: var(--color-nord-sub-text);
     --dropdown-item-danger-color: var(--color-danger-200);
     --dropdown-item-danger-color-hover: var(--color-danger-100);
