@@ -21,7 +21,7 @@
     --general-cut-border: var(--color-nord-control-border);
     --general-focus-ring: var(--color-nord-accent);
     --general-focus-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--color-nord-accent) 35%, transparent);
-    --general-error-color: var(--color-nord-danger);
+    --general-error-color: var(--color-danger-200);
     --general-success-color: var(--color-nord-success);
 
     /* ──────────────────────────────────────────
@@ -57,8 +57,8 @@
     --button-primary-text: var(--color-neutral-1300);
     --button-primary-bg-hover: var(--color-primary-300);
     --button-primary-shadow-hover: 0px 4px 10px color-mix(in srgb, var(--color-nord-primary) 35%, transparent);
-    --button-primary-bg-disabled: color-mix(in srgb, var(--color-nord-primary) 25%, var(--color-nord-muted));
-    --button-primary-text-disabled: var(--color-nord-text-muted);
+    --button-primary-bg-disabled: color-mix(in srgb, var(--color-nord-primary) 25%, var(--color-nord-surface));
+    --button-primary-text-disabled: var(--color-nord-sub-text);
 
     --button-secondary-bg: var(--color-nord-muted);
     --button-secondary-text: var(--color-nord-text);
@@ -68,7 +68,7 @@
 
     --button-danger-bg: var(--color-danger-350);
     --button-danger-text: var(--color-white);
-    --button-danger-bg-hover: var(--color-nord-danger);
+    --button-danger-bg-hover: var(--color-danger-500);
     --button-danger-shadow-hover: 0px 4px 10px color-mix(in srgb, var(--color-nord-danger) 40%, transparent);
     --button-danger-bg-disabled: color-mix(in srgb, var(--color-nord-danger) 25%, var(--color-nord-muted));
     --button-danger-text-disabled: var(--color-nord-text-muted);
@@ -196,9 +196,9 @@
        ────────────────────────────────────────── */
     --form-field-label-color: var(--color-nord-text);
     --form-field-label-focus-color: var(--color-nord-accent);
-    --form-field-required-star: var(--color-nord-danger);
+    --form-field-required-star: var(--color-danger-200);
     --form-field-description-color: var(--color-nord-text-muted);
-    --form-field-error-color: var(--color-nord-danger);
+    --form-field-error-color: var(--color-danger-200);
     --form-field-label-disabled-color: var(--color-nord-text-muted);
 
     /* ──────────────────────────────────────────
@@ -229,6 +229,8 @@
     --alert-info-icon: var(--color-nord-frost);
     --alert-info-text: var(--color-nord-sub-text);
     --alert-info-error-text: var(--color-danger-200);
+    --alert-info-link-text: var(--color-nord-frost);
+    --alert-info-link-text-hover: var(--color-accent-300);
 
     --alert-success-bg: var(--color-nord-success-tint);
     --alert-success-border: var(--color-nord-deep-success);
@@ -263,8 +265,10 @@
     --dropdown-border: var(--color-nord-deep-border);
     --dropdown-shadow: 0px 6px 20px color-mix(in srgb, var(--color-black) 45%, transparent);
     --dropdown-item-hover-bg: var(--color-nord-deep-border);
+    --dropdown-item-active-ring: var(--color-nord-frost);
     --dropdown-item-color: var(--color-nord-sub-text);
-    --dropdown-item-danger-color: var(--color-nord-deep-danger);
+    --dropdown-item-danger-color: var(--color-danger-200);
+    --dropdown-item-danger-color-hover: var(--color-danger-100);
     --dropdown-item-disabled-color: var(--color-nord-sub);
     --dropdown-item-bg-selected: color-mix(in srgb, var(--color-nord-primary) 12%, transparent);
     --dropdown-item-text-selected: var(--color-nord-text-bright);

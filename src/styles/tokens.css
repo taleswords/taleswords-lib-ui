@@ -47,7 +47,7 @@
     --general-cut-border: var(--color-neutral-950);
     --general-focus-ring: var(--color-accent-500);
     --general-focus-shadow: 0px 4px 8px color-mix(in srgb, var(--color-black) 10%, transparent);
-    --general-error-color: var(--color-danger-400);
+    --general-error-color: var(--color-danger-350);
     --general-success-color: var(--color-success-500);
 
     /* ──────────────────────────────────────────
@@ -89,7 +89,7 @@
     --button-primary-bg-hover: var(--color-primary-400);
     --button-primary-shadow-hover: 0px 4px 8px color-mix(in srgb, var(--color-black) 10%, transparent);
     --button-primary-bg-disabled: var(--color-primary-200);
-    --button-primary-text-disabled: var(--color-neutral-1000);
+    --button-primary-text-disabled: var(--color-neutral-1100);
 
     /* secondary */
     --button-secondary-bg: var(--color-neutral-600);
@@ -102,7 +102,7 @@
     /* danger — bg passes AA 4.98:1 with white text */
     --button-danger-bg: var(--color-danger-350);
     --button-danger-text: var(--color-white);
-    --button-danger-bg-hover: var(--color-danger-400);
+    --button-danger-bg-hover: var(--color-danger-500);
     --button-danger-shadow-hover: 0px 4px 8px color-mix(in srgb, var(--color-danger-400) 30%, transparent);
     --button-danger-bg-disabled: var(--color-danger-100);
     --button-danger-text-disabled: var(--color-neutral-1000);
@@ -240,9 +240,9 @@
        ────────────────────────────────────────── */
     --form-field-label-color: var(--color-neutral-1300);
     --form-field-label-focus-color: var(--color-accent-500);
-    --form-field-required-star: var(--color-danger-400);
+    --form-field-required-star: var(--color-danger-350);
     --form-field-description-color: var(--color-neutral-1000);
-    --form-field-error-color: var(--color-danger-400);
+    --form-field-error-color: var(--color-danger-350);
     --form-field-label-disabled-color: var(--color-neutral-800);
 
     /* ──────────────────────────────────────────
@@ -273,6 +273,9 @@
     --alert-info-icon: var(--color-info-400);
     --alert-info-text: var(--color-info-500);
     --alert-info-error-text: var(--color-danger-500);
+    /* A link on the info ground: always underlined there (colour doctrine §13) */
+    --alert-info-link-text: var(--color-accent-600);
+    --alert-info-link-text-hover: var(--color-info-500);
 
     --alert-success-bg: var(--color-success-100);
     --alert-success-border: var(--color-success-300);
@@ -307,8 +310,11 @@
     --dropdown-border: var(--color-neutral-400);
     --dropdown-shadow: 0px 4px 12px color-mix(in srgb, var(--color-black) 10%, transparent);
     --dropdown-item-hover-bg: var(--color-neutral-200);
+    /* The ring of the row the keyboard stands on: 3:1 on the panel, on the band and on a selected row */
+    --dropdown-item-active-ring: var(--color-accent-500);
     --dropdown-item-color: var(--color-neutral-1300);
-    --dropdown-item-danger-color: var(--color-danger-400);
+    --dropdown-item-danger-color: var(--color-danger-350);
+    --dropdown-item-danger-color-hover: var(--color-danger-500);
     --dropdown-item-disabled-color: var(--color-neutral-600);
     --dropdown-item-bg-selected: color-mix(in srgb, var(--color-primary-300) 12%, transparent);
     --dropdown-item-text-selected: var(--color-neutral-1300);

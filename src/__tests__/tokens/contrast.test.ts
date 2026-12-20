@@ -21,16 +21,22 @@ const PALETTE = {
     'danger-400': '#E63946',
     'danger-500': '#B71C1C',
     'success-400': '#4CAF50',
+    'success-550': '#20776D',
     'success-600': '#1B5E20',
     'primary-300': '#FFD166',
     'primary-500': '#D4A23A',
+    'accent-300': '#A8DADC',
     'accent-500': '#457B9D',
+    'accent-600': '#2C5282',
+    'info-500': '#004085',
     'neutral-1100': '#4A5568',
     'nord-danger': '#E06C75',
     'nord-text-bright': '#ECEFF4',
     'nord-deep': '#2E3440',
     'nord-primary': '#EBCB8B',
     'nord-deep-danger': '#BF616A',
+    'nord-frost': '#88C0D0',
+    'nord-sub-text': '#D8DEE9',
 } as const
 
 // ── Contrast calculation (WCAG 2.1) ──
