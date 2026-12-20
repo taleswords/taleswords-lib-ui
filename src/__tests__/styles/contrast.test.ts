@@ -176,3 +176,132 @@ describe('floating chrome\'s border and a cut line meet 3:1 (WCAG 1.4.11)', () =
         }
     })
 })
+
+/**
+ * 2.11.0: text that must meet 4.5:1 (WCAG 2.2 SC 1.4.3) on the ground it stands on,
+ * each pair resolved through the real token files.
+ */
+
+/** Resolves a token to a hex, also when it is `color-mix(in srgb, var(--a) N%, var(--b))`. */
+function resolveGround(name: string, theme: 'light' | 'dark'): string {
+    const value = raw(name, theme)
+    const mix = /^color-mix\(in srgb,\s*var\((--[a-z0-9-]+)\)\s+(\d+(?:\.\d+)?)%,\s*var\((--[a-z0-9-]+)\)\)$/i.exec(value)
+    if (!mix) return resolveToken(name, theme)
+    return composite(resolveToken(mix[1], theme), Number(mix[2]) / 100, resolveToken(mix[3], theme))
+}
+
+describe('2.11.0 text colours meet 4.5:1 (WCAG 1.4.3)', () => {
+    describe('the darker teal as small text on a light ground', () => {
+        it('is declared as #20776D', () => {
+            expect(palette.get('--color-success-550')?.toUpperCase()).toBe('#20776D')
+        })
+
+        for (const ground of ['--color-neutral-50', '--color-neutral-200']) {
+            it(`--color-success-550 on ${ground}`, () => {
+                expect(contrast(resolveToken('--color-success-550', 'light'), resolveToken(ground, 'light')))
+                    .toBeGreaterThanOrEqual(4.5)
+            })
+        }
+    })
+
+    describe('error text and the required star', () => {
+        const texts = ['--form-field-error-color', '--form-field-required-star', '--general-error-color']
+        for (const theme of ['light', 'dark'] as const) {
+            const grounds = theme === 'light'
+                ? ['--general-body-bg', '--general-card-bg', '--color-white']
+                : ['--general-body-bg', '--general-card-bg']
+            for (const text of texts) {
+                for (const ground of grounds) {
+                    it(`${text} on ${ground} (${theme})`, () => {
+                        expect(contrast(resolveToken(text, theme), resolveToken(ground, theme)))
+                            .toBeGreaterThanOrEqual(4.5)
+                    })
+                }
+            }
+        }
+    })
+
+    describe('the disabled primary button', () => {
+        for (const theme of ['light', 'dark'] as const) {
+            it(`its label on its ground (${theme})`, () => {
+                const ground = resolveGround('--button-primary-bg-disabled', theme)
+                expect(contrast(resolveToken('--button-primary-text-disabled', theme), ground))
+                    .toBeGreaterThanOrEqual(4.5)
+            })
+        }
+
+        it('its ground stays duller than the enabled gold (dark: darker; light: told apart)', () => {
+            const darkDisabled = resolveGround('--button-primary-bg-disabled', 'dark')
+            const darkEnabled = resolveToken('--button-primary-bg', 'dark')
+            expect(luminance(darkDisabled)).toBeLessThan(luminance(darkEnabled))
+            expect(contrast(darkDisabled, darkEnabled)).toBeGreaterThanOrEqual(3)
+            const lightDisabled = resolveGround('--button-primary-bg-disabled', 'light')
+            expect(contrast(lightDisabled, resolveToken('--button-primary-bg', 'light'))).toBeGreaterThanOrEqual(1.25)
+        })
+    })
+
+    describe('the danger button\'s label, at rest and on hover', () => {
+        for (const theme of ['light', 'dark'] as const) {
+            for (const ground of ['--button-danger-bg', '--button-danger-bg-hover']) {
+                it(`--button-danger-text on ${ground} (${theme})`, () => {
+                    expect(contrast(resolveToken('--button-danger-text', theme), resolveToken(ground, theme)))
+                        .toBeGreaterThanOrEqual(4.5)
+                })
+            }
+
+            it(`the hover ground differs from the resting ground (${theme})`, () => {
+                expect(contrast(resolveToken('--button-danger-bg', theme), resolveToken('--button-danger-bg-hover', theme)))
+                    .toBeGreaterThanOrEqual(1.25)
+            })
+        }
+    })
+
+    describe('a link on the info ground', () => {
+        for (const theme of ['light', 'dark'] as const) {
+            for (const link of ['--alert-info-link-text', '--alert-info-link-text-hover']) {
+                it(`${link} on --alert-info-bg (${theme})`, () => {
+                    expect(contrast(resolveToken(link, theme), resolveToken('--alert-info-bg', theme)))
+                        .toBeGreaterThanOrEqual(4.5)
+                })
+            }
+        }
+    })
+
+    describe('the red item of a dropdown menu', () => {
+        for (const theme of ['light', 'dark'] as const) {
+            it(`--dropdown-item-danger-color on --dropdown-bg (${theme})`, () => {
+                expect(contrast(resolveToken('--dropdown-item-danger-color', theme), resolveToken('--dropdown-bg', theme)))
+                    .toBeGreaterThanOrEqual(4.5)
+            })
+
+            it(`--dropdown-item-danger-color-hover on --dropdown-item-hover-bg (${theme})`, () => {
+                expect(contrast(
+                    resolveToken('--dropdown-item-danger-color-hover', theme),
+                    resolveToken('--dropdown-item-hover-bg', theme),
+                )).toBeGreaterThanOrEqual(4.5)
+            })
+        }
+    })
+
+    it('fails for the values in use before 2.11.0 (the test can fail)', () => {
+        // the teal, on the panel ground of the light theme
+        expect(contrast('#2A9D8F', resolveToken('--color-neutral-50', 'light'))).toBeLessThan(4.5)
+        // error text and the star
+        expect(contrast('#E63946', resolveToken('--general-card-bg', 'light'))).toBeLessThan(4.5)
+        expect(contrast('#E06C75', resolveToken('--general-card-bg', 'dark'))).toBeLessThan(4.5)
+        // the disabled primary: light label on its ground; dark label on the ground it had
+        expect(contrast('#657B83', resolveGround('--button-primary-bg-disabled', 'light'))).toBeLessThan(4.5)
+        expect(contrast('#A3ACC2', composite('#EBCB8B', 0.25, '#4C5366'))).toBeLessThan(4.5)
+        // white on the two hover grounds of the danger button
+        expect(contrast('#FFFFFF', '#E63946')).toBeLessThan(4.5)
+        expect(contrast('#FFFFFF', '#E06C75')).toBeLessThan(4.5)
+        // the page's link colour on the info ground
+        expect(contrast('#457B9D', resolveToken('--alert-info-bg', 'light'))).toBeLessThan(4.5)
+        expect(contrast('#7AA2C9', resolveToken('--alert-info-bg', 'dark'))).toBeLessThan(4.5)
+        // the red menu item, at rest and on a highlighted row
+        expect(contrast('#E63946', resolveToken('--dropdown-bg', 'light'))).toBeLessThan(4.5)
+        expect(contrast('#BF616A', resolveToken('--dropdown-bg', 'dark'))).toBeLessThan(4.5)
+        expect(contrast('#D32F2F', resolveToken('--dropdown-item-hover-bg', 'light'))).toBeLessThan(4.5)
+        expect(contrast('#EF9A9A', resolveToken('--dropdown-item-hover-bg', 'dark'))).toBeLessThan(4.5)
+    })
+})

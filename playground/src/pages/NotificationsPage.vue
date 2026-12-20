@@ -97,6 +97,19 @@ function fireDontShowAgainBanner(): void {
                 --alert-info-error-text on --alert-info-bg. Light: 5.96:1. Dark: 5.32:1.
             </p>
         </Case>
+        <Case title="A link on the info ground" layout="columns">
+            <div class="info-ground" data-testid="link-on-info">
+                <p class="info-ground__text">
+                    Confirm your email address to publish.
+                    <a class="info-ground__link" href="#">Wrong address?</a>
+                    <a class="info-ground__link info-ground__link--hovered" href="#">Report a problem</a>
+                </p>
+            </div>
+            <p class="info-ground__note">
+                --alert-info-link-text on --alert-info-bg, always underlined; the second link is held in its hover colour.
+                Light: 7.22:1, 9.19:1 on hover. Dark: 5.72:1, 7.48:1 on hover.
+            </p>
+        </Case>
     </Section>
 
     <Section title="Composition" :full-width="true">
@@ -157,6 +170,16 @@ function fireDontShowAgainBanner(): void {
     gap: 0.375rem;
     margin: 0.5rem 0 0;
     color: var(--alert-info-error-text);
+}
+
+.info-ground__link {
+    color: var(--alert-info-link-text);
+    text-decoration: underline;
+}
+
+.info-ground__link:hover,
+.info-ground__link--hovered {
+    color: var(--alert-info-link-text-hover);
 }
 
 .info-ground__note {

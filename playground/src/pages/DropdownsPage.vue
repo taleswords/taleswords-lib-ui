@@ -123,6 +123,19 @@ const customOptions: DropdownOption<string>[] = [
                 has-error
             />
         </Case>
+        <Case title="A red item" layout="columns">
+            <div class="danger-item-panel" data-testid="dropdown-danger-item">
+                <div class="danger-item-panel__row">Rename</div>
+                <div class="danger-item-panel__row danger-item-panel__row--danger">Delete project</div>
+                <div class="danger-item-panel__row danger-item-panel__row--danger danger-item-panel__row--highlighted">
+                    Delete project
+                </div>
+            </div>
+            <p class="danger-item-note">
+                --dropdown-item-danger-color on the panel, and --dropdown-item-danger-color-hover on a highlighted row.
+                Light: 4.77:1, 5.77:1 highlighted. Dark: 4.68:1, 7.55:1 highlighted.
+            </p>
+        </Case>
     </Section>
 
     <Section title="Composition">
@@ -182,3 +195,36 @@ const customOptions: DropdownOption<string>[] = [
         </Case>
     </Section>
 </template>
+
+<style scoped>
+.danger-item-panel {
+    max-width: 16rem;
+    padding: 0.25em 0;
+    border: 1px solid var(--dropdown-border);
+    border-radius: var(--button-border-radius);
+    background: var(--dropdown-bg);
+    box-shadow: var(--dropdown-shadow);
+    font-family: var(--dropdown-font);
+    font-size: var(--dropdown-size);
+    color: var(--dropdown-item-color);
+}
+
+.danger-item-panel__row {
+    padding: 0.5em 0.75em;
+}
+
+.danger-item-panel__row--danger {
+    color: var(--dropdown-item-danger-color);
+}
+
+.danger-item-panel__row--highlighted {
+    background: var(--dropdown-item-hover-bg);
+    color: var(--dropdown-item-danger-color-hover);
+}
+
+.danger-item-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--general-text-color);
+}
+</style>
