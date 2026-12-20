@@ -1,6 +1,5 @@
-// Font imports
+// Font imports (Lora and the semibold Source Sans Pro are declared in styles/fonts.css)
 import '@fontsource/source-sans-pro'
-import '@fontsource-variable/lora'
 import '@fontsource/source-code-pro'
 
 // Styles (order matters: palette → tokens → dark → fonts → base → icons)
