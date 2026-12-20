@@ -31,12 +31,21 @@ const expandedIds = ref<Set<string>>(
 
 const shouldExpandAll = props.defaultExpanded === 'all'
 
+// Every section the accordion holds, so expandAll() knows what to open.
+const registeredIds = new Set<string>()
+
 function register(id: string): void {
+    registeredIds.add(id)
     if (shouldExpandAll) {
         const next = new Set(expandedIds.value)
         next.add(id)
         expandedIds.value = next
     }
+}
+
+// The open set is left as it is: a section that comes back is open or closed as it was.
+function unregister(id: string): void {
+    registeredIds.delete(id)
 }
 
 function toggle(id: string): void {
@@ -53,7 +62,7 @@ function toggle(id: string): void {
 }
 
 function expandAll(): void {
-    expandedIds.value = new Set()
+    expandedIds.value = new Set(registeredIds)
 }
 
 function collapseAll(): void {
@@ -67,6 +76,7 @@ provide(AccordionKey, {
     allowMultiple: props.allowMultiple,
     toggle,
     register,
+    unregister,
 })
 
 defineExpose({ expandAll, collapseAll })

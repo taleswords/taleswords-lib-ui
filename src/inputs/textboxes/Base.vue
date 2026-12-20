@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, watch, nextTick } from 'vue'
+import { computed, inject, ref, onMounted, watch, nextTick } from 'vue'
+import { FormFieldKey } from '../../forms/context'
 import { uid } from '../../utils/uid'
 import { useBufferedModel } from '../../composables/useBufferedModel'
 
@@ -14,6 +15,8 @@ export interface TextboxBaseProps {
     isDisabled?: boolean
     isReadonly?: boolean
     hasError?: boolean
+    /** Marks the control required for assistive technology. Not set: a FormField around it decides. */
+    isRequired?: boolean
     autocomplete?: string
     maxlength?: number
     min?: string
@@ -30,6 +33,7 @@ const props = withDefaults(defineProps<TextboxBaseProps>(), {
     isDisabled: false,
     isReadonly: false,
     hasError: false,
+    isRequired: undefined,
     multiline: false,
     autosize: false,
 })
@@ -41,6 +45,9 @@ const emit = defineEmits<{
 }>()
 
 const inputId = uid('textbox')
+
+const formField = inject(FormFieldKey, null)
+const required = computed(() => props.isRequired ?? formField?.isRequired.value ?? false)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 
 const {
@@ -127,6 +134,7 @@ watch(
             :maxlength="props.maxlength"
             :rows="props.rows"
             :aria-invalid="props.hasError || undefined"
+            :aria-required="required || undefined"
             @input="onInput"
             @blur="onBlur"
             @focus="onFocus"
@@ -145,6 +153,7 @@ watch(
             :min="props.min"
             :max="props.max"
             :aria-invalid="props.hasError || undefined"
+            :aria-required="required || undefined"
             @input="onInput"
             @blur="onBlur"
             @focus="onFocus"

@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed, inject } from 'vue'
 import { uid } from '../../utils/uid'
+import { FormFieldKey } from '../../forms/context'
 import CheckboxInput from './Input.vue'
 
 export interface CheckboxBaseProps {
@@ -7,12 +9,15 @@ export interface CheckboxBaseProps {
     label?: string
     isDisabled?: boolean
     hasError?: boolean
+    /** Marks the control required for assistive technology. Not set: a FormField around it decides. */
+    isRequired?: boolean
 }
 
 const props = withDefaults(defineProps<CheckboxBaseProps>(), {
     modelValue: false,
     isDisabled: false,
     hasError: false,
+    isRequired: undefined,
 })
 
 const emit = defineEmits<{
@@ -20,6 +25,9 @@ const emit = defineEmits<{
 }>()
 
 const inputId = uid('checkbox')
+
+const formField = inject(FormFieldKey, null)
+const required = computed(() => props.isRequired ?? formField?.isRequired.value ?? false)
 
 function onChange(event: Event): void {
     const target = event.target as HTMLInputElement
@@ -44,6 +52,7 @@ function onChange(event: Event): void {
             :checked="props.modelValue"
             :disabled="props.isDisabled"
             :aria-invalid="props.hasError || undefined"
+            :aria-required="required || undefined"
             @change="onChange"
         />
         <CheckboxInput

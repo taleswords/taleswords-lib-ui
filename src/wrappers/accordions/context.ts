@@ -5,6 +5,7 @@ export interface AccordionContext {
     allowMultiple: boolean
     toggle: (id: string) => void
     register: (id: string) => void
+    unregister: (id: string) => void
 }
 
 export const AccordionKey: InjectionKey<AccordionContext> = Symbol('AccordionContext')
