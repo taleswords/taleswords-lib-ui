@@ -50,6 +50,22 @@ definePlaygroundPage({ sections: ['Variants', 'States', 'Composition', 'Density'
                 <BadgeBase variant="public" />
             </DisplayFieldBase>
         </Case>
+        <Case title="Type specimen: the faces the library ships" layout="columns">
+            <div class="specimen" data-testid="type-specimen">
+                <p class="specimen__line" data-testid="specimen-400" style="font-weight: 400;">Regular 400: The quick brown fox jumps over the lazy dog</p>
+                <p class="specimen__line" data-testid="specimen-500" style="font-weight: 500;">Medium 500: The quick brown fox jumps over the lazy dog</p>
+                <p class="specimen__line" data-testid="specimen-600" style="font-weight: 600;">Semibold 600: The quick brown fox jumps over the lazy dog</p>
+                <p class="specimen__line" data-testid="specimen-700" style="font-weight: 700;">Bold 700: The quick brown fox jumps over the lazy dog</p>
+                <p class="specimen__heading" data-testid="specimen-h1">A first-level heading</p>
+                <p class="specimen__narrative" data-testid="specimen-narrative">
+                    Narrative: the wizard locks the study and walks down to the tower gate.
+                </p>
+            </div>
+            <p class="specimen__note">
+                400 and 500 are drawn from the regular face; 600 from the semibold face; 700 (the first-level heading
+                alone) from the semibold face too, not thickened. The narrative line is Lora.
+            </p>
+        </Case>
     </Section>
 
     <Section title="Density">
@@ -61,3 +77,34 @@ definePlaygroundPage({ sections: ['Variants', 'States', 'Composition', 'Density'
         </Case>
     </Section>
 </template>
+
+<style scoped>
+.specimen__line {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-ui);
+    font-size: var(--text-lg);
+    color: var(--general-text-color);
+}
+
+.specimen__heading {
+    margin: 0.5rem 0;
+    font-family: var(--heading-font);
+    font-size: var(--heading-h1-size);
+    font-weight: var(--heading-h1-weight);
+    line-height: var(--heading-h1-leading);
+    color: var(--heading-h1-color);
+}
+
+.specimen__narrative {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-narrative);
+    font-size: var(--text-lg);
+    color: var(--general-text-color);
+}
+
+.specimen__note {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--general-text-color);
+}
+</style>
