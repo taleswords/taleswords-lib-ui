@@ -102,6 +102,7 @@
     --textbox-shadow-focus: 0px 0px 0px 2px color-mix(in srgb, var(--color-nord-accent) 35%, transparent);
     --textbox-border-error: var(--color-nord-danger);
     --textbox-border-error-focus: var(--color-nord-danger);
+    --textbox-ring-error-focus: var(--general-focus-ring);
 
     /* ──────────────────────────────────────────
        Checkbox — checked = gold

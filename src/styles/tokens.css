@@ -142,6 +142,7 @@
     --textbox-shadow-focus: 0px 4px 8px color-mix(in srgb, var(--color-black) 10%, transparent);
     --textbox-border-error: var(--color-danger-400);
     --textbox-border-error-focus: var(--color-danger-400);
+    --textbox-ring-error-focus: var(--general-focus-ring);
 
     /* ──────────────────────────────────────────
        Checkbox — checked = gold (selection consistency)

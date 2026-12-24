@@ -451,3 +451,28 @@ describe('2.16.0 edges meet 3:1 (WCAG 1.4.11)', () => {
     })
 })
 
+/**
+ * 2.17.0: the focus ring of a text field in error (WCAG 2.2 SC 1.4.11, SC 2.4.7).
+ */
+describe('2.17.0 the focus ring of a field in error meets 3:1 (WCAG 1.4.11)', () => {
+    for (const theme of ['light', 'dark'] as const) {
+        for (const ground of ['--general-body-bg', '--general-card-bg']) {
+            it(`--textbox-ring-error-focus on ${ground} (${theme})`, () => {
+                expect(contrast(resolveToken('--textbox-ring-error-focus', theme), resolveToken(ground, theme)))
+                    .toBeGreaterThanOrEqual(3)
+            })
+        }
+
+        it(`--textbox-ring-error-focus is the focus colour (${theme})`, () => {
+            expect(resolveToken('--textbox-ring-error-focus', theme)).toBe(resolveToken('--general-focus-ring', theme))
+        })
+    }
+
+    it('fails for the 35% ring the dark theme showed before 2.17.0 (the test can fail)', () => {
+        for (const ground of ['--general-body-bg', '--general-card-bg']) {
+            const under = resolveToken(ground, 'dark')
+            expect(contrast(composite(resolveToken('--color-nord-accent', 'dark'), 0.35, under), under)).toBeLessThan(3)
+        }
+    })
+})
+
