@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 /**
- * The faces lib-ui declares itself (2.14.0) repeat their packages' own rules:
+ * The faces lib-ui declares itself (2.14.0, 2.18.0) repeat their packages' own rules:
  * the same file, weight, display and unicode-range. A package update that moves
  * a file or a range fails here instead of shipping a face that silently differs.
  */
@@ -40,6 +40,8 @@ const own = faces(readFileSync(resolve(root, 'src/styles/fonts.css'), 'utf-8'))
 const fontsCss = readFileSync(resolve(root, 'src/styles/fonts.css'), 'utf-8')
 const loraPackage = faces(readFileSync(resolve(root, 'node_modules/@fontsource-variable/lora/index.css'), 'utf-8'))
 const semiboldPackage = faces(readFileSync(resolve(root, 'node_modules/@fontsource/source-sans-pro/600.css'), 'utf-8'))
+const italicPackage = faces(readFileSync(resolve(root, 'node_modules/@fontsource/source-sans-pro/400-italic.css'), 'utf-8'))
+const tokensCss = readFileSync(resolve(root, 'src/styles/tokens.css'), 'utf-8')
 
 describe('the faces declared in fonts.css', () => {
     it('declares seven Lora faces, the package\'s own files, ranges, weight range and display', () => {
@@ -52,7 +54,7 @@ describe('the faces declared in fonts.css', () => {
     })
 
     it('declares seven Source Sans Pro faces at 600, the package\'s own ranges and display, woff2 alone', () => {
-        const semibold = own.filter((face) => face.family === 'Source Sans Pro')
+        const semibold = own.filter((face) => face.family === 'Source Sans Pro' && face.style === 'normal')
         expect(semibold).toHaveLength(7)
         expect(semiboldPackage).toHaveLength(7)
         semibold.forEach((face, index) => {
@@ -64,6 +66,35 @@ describe('the faces declared in fonts.css', () => {
             expect(face.files).toEqual(packaged.files.filter((file) => file.endsWith('.woff2')))
             expect(face.files).toHaveLength(1)
         })
+    })
+
+    it('declares seven Source Sans Pro faces in italic at 400, the package\'s own ranges and display, woff2 alone', () => {
+        const italic = own.filter((face) => face.family === 'Source Sans Pro' && face.style === 'italic')
+        expect(italic).toHaveLength(7)
+        expect(italicPackage).toHaveLength(7)
+        italic.forEach((face, index) => {
+            const packaged = italicPackage[index]
+            expect(packaged.style).toBe('italic')
+            expect(face.weight).toBe('400')
+            expect(face.weight).toBe(packaged.weight)
+            expect(face.display).toBe(packaged.display)
+            expect(face.range).toBe(packaged.range)
+            expect(face.files).toEqual(packaged.files.filter((file) => file.endsWith('.woff2')))
+            expect(face.files).toHaveLength(1)
+        })
+    })
+
+    it('declares no italic face but the regular Source Sans Pro\'s', () => {
+        expect(own.filter((face) => face.style !== 'normal').map((face) => `${face.family} ${face.weight}`))
+            .toEqual(Array(7).fill('Source Sans Pro 400'))
+    })
+
+    it('the system-voice tokens are the UI font and italic', () => {
+        expect(/--system-voice-font-family:\s*([^;]+);/.exec(tokensCss)?.[1].trim()).toBe('var(--font-ui)')
+        expect(/--system-voice-font-style:\s*([^;]+);/.exec(tokensCss)?.[1].trim()).toBe('italic')
+        const ui = /--font-ui:\s*([^;]+);/.exec(fontsCss)?.[1] ?? ''
+        const first = ui.split(',')[0].trim().replace(/['"]/g, '')
+        expect(own.some((face) => face.family === first && face.style === 'italic')).toBe(true)
     })
 
     it('declares no family named Lora Variable, and nothing else', () => {
