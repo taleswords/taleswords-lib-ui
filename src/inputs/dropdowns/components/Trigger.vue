@@ -88,6 +88,11 @@ defineEmits<{
     border-color: var(--textbox-border-error);
 }
 
+/* In error and focused by keyboard: the edge stays the error's; the ring is the focus rule's (2.17.0). */
+.dropdown-trigger--error:focus-visible {
+    border-color: var(--textbox-border-error-focus);
+}
+
 .dropdown-trigger.is-disabled {
     background-color: var(--textbox-bg-disabled);
     border-color: var(--textbox-border-disabled);

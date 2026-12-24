@@ -104,8 +104,31 @@ const multilineErrorValue = ref('Invalid content')
                 label="With Error"
                 :validation-data="{ hasError: true, message: 'This field is required' }"
             >
-                <TextboxBase v-model="errorValue" has-error />
+                <div data-testid="error-field"><TextboxBase v-model="errorValue" has-error /></div>
             </FormField>
+        </Case>
+        <Case title="Error with the focus (2.17.0)" layout="columns">
+            <div v-for="ground in ['page', 'card']" :key="ground" class="error-focus" :class="`error-focus--${ground}`" :data-testid="`error-focus-on-${ground}`">
+                <div class="error-focus__held error-focus__held--ring">
+                    <TextboxBase v-model="errorValue" has-error />
+                </div>
+                <div class="error-focus__held error-focus__held--ring">
+                    <TextboxBase v-model="multilineErrorValue" multiline has-error />
+                </div>
+                <div class="error-focus__held error-focus__held--gap">
+                    <TextboxBase v-model="errorValue" has-error />
+                </div>
+                <div class="error-focus__held error-focus__held--before">
+                    <TextboxBase v-model="errorValue" has-error />
+                </div>
+            </div>
+            <p class="error-focus__note">
+                Fields in error, each drawn as it looks while it holds the focus, on the page and on a card. First and
+                second: the ring of 2.17.0, --textbox-ring-error-focus, on a single line and on a textarea. Light: 4.40:1
+                on the page, 4.21:1 on a card. Dark: 4.99:1 and 4.30:1. Third: the option not taken, the ring parted from
+                the red edge by a 1px gap. Fourth: before 2.17.0 (dark: a 35% ring at 1.81:1; light: a soft shadow).
+                Focus a field of the Error case above to see the real thing.
+            </p>
         </Case>
         <Case title="Multiline Disabled" layout="columns">
             <FormField label="Disabled Multiline">
@@ -117,7 +140,7 @@ const multilineErrorValue = ref('Invalid content')
                 label="Multiline with Error"
                 :validation-data="{ hasError: true, message: 'Content exceeds allowed length' }"
             >
-                <TextboxBase v-model="multilineErrorValue" multiline has-error />
+                <div data-testid="error-textarea"><TextboxBase v-model="multilineErrorValue" multiline has-error /></div>
             </FormField>
         </Case>
         <Case title="Maxlength" layout="columns">
@@ -146,3 +169,35 @@ const multilineErrorValue = ref('Invalid content')
         </Case>
     </Section>
 </template>
+
+<style scoped>
+.error-focus {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.error-focus--page { background: var(--general-body-bg); }
+.error-focus--card { background: var(--general-card-bg); }
+
+/* Drawings of the focused look, held without the focus, for comparison side by side. */
+.error-focus__held--ring :deep(.textbox__input) {
+    box-shadow: 0 0 0 2px var(--textbox-ring-error-focus);
+}
+
+.error-focus__held--gap :deep(.textbox__input) {
+    outline: 2px solid var(--textbox-ring-error-focus);
+    outline-offset: 1px;
+}
+
+.error-focus__held--before :deep(.textbox__input) {
+    box-shadow: var(--textbox-shadow-focus);
+}
+
+.error-focus__note {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--general-text-color);
+}
+</style>

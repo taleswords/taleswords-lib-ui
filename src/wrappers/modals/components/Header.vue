@@ -52,9 +52,10 @@ defineEmits<{
     align-items: center;
     justify-content: center;
     background: transparent;
-    border: none;
+    /* A border that shows only with keyboard focus; its 1px is taken out of the padding, so the box holds (2.17.0). */
+    border: 1px solid transparent;
     cursor: pointer;
-    padding: calc(0.25em * var(--density-scale));
+    padding: calc(0.25em * var(--density-scale) - 1px);
     font-size: 1.125em;
     color: var(--general-text-color);
     border-radius: var(--button-border-radius);
@@ -67,6 +68,7 @@ defineEmits<{
 
 .modal-header__close:focus-visible {
     outline: none;
+    border-color: var(--general-focus-ring);
     box-shadow: 0 0 0 2px var(--general-focus-ring);
 }
 

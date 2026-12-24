@@ -204,8 +204,10 @@ watch(
     border-color: var(--textbox-border-error);
 }
 
+/* In error and focused: the edge stays the error's, and the focus is a solid ring outside it (2.17.0). */
 .textbox__input--error:focus {
     border-color: var(--textbox-border-error-focus);
+    box-shadow: 0 0 0 2px var(--textbox-ring-error-focus);
 }
 
 /* A single-line input stands at the one control height (2.7.0): an explicit
