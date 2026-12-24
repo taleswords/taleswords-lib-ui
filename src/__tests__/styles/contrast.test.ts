@@ -339,3 +339,44 @@ describe('the dropdown\'s active row ring meets 3:1 (WCAG 1.4.11)', () => {
         expect(contrast(resolveToken('--general-focus-ring', 'dark'), selected)).toBeLessThan(3)
     })
 })
+
+/**
+ * 2.15.0: three palette shades for a node kind's name as small text (WCAG 2.2 SC 1.4.3).
+ * No token points at them; a consumer takes them for its own categorical colour.
+ */
+describe('2.15.0 kind word shades meet 4.5:1 as small text (WCAG 1.4.3)', () => {
+    const shades = [
+        { name: '--color-rose-300', hex: '#DDA5B0', grounds: ['--color-nord-bg', '--color-nord-surface', '--color-nord-hover'] },
+        { name: '--color-rose-600', hex: '#8F4556', grounds: ['--color-neutral-50', '--color-neutral-100', '--color-neutral-200'] },
+        { name: '--color-primary-700', hex: '#7A5A12', grounds: ['--color-neutral-50', '--color-neutral-100', '--color-neutral-200'] },
+    ]
+
+    for (const shade of shades) {
+        it(`${shade.name} is declared as ${shade.hex}`, () => {
+            expect(palette.get(shade.name)?.toUpperCase()).toBe(shade.hex)
+        })
+
+        for (const ground of shade.grounds) {
+            it(`${shade.name} on ${ground}`, () => {
+                expect(contrast(resolveToken(shade.name, 'light'), resolveToken(ground, 'light')))
+                    .toBeGreaterThanOrEqual(4.5)
+            })
+        }
+    }
+
+    it('no token of either theme points at the three shades', () => {
+        for (const file of [light, dark]) {
+            for (const [token, value] of file) {
+                expect(value, token).not.toMatch(/--color-(rose-300|rose-600|primary-700)\b/)
+            }
+        }
+    })
+
+    it('fails for the colours a kind word could reach before 2.15.0 (the test can fail)', () => {
+        // END's rose of the dark canvas, on the dark page and on a row under the pointer
+        expect(contrast('#B56576', resolveToken('--color-nord-bg', 'light'))).toBeLessThan(4.5)
+        expect(contrast('#B56576', resolveToken('--color-nord-hover', 'light'))).toBeLessThan(4.5)
+        // the darkest gold the palette held
+        expect(contrast(resolveToken('--color-primary-500', 'light'), resolveToken('--color-neutral-50', 'light'))).toBeLessThan(4.5)
+    })
+})

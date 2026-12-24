@@ -83,6 +83,43 @@ const localLoading = ref(false)
             </div>
             <p class="chrome-stage__note">--general-cut-border. Light: 3.22:1 on the page. Dark: 3.68:1.</p>
         </Case>
+        <Case title="Kind words: a node kind's name as 12 px text" layout="columns">
+            <div class="kind-stage" data-testid="kind-words">
+                <div class="kind-stage__ground kind-stage__ground--dark-page">
+                    <span class="kind-stage__word kind-stage__word--rose-300">END 6.42</span>
+                    <span class="kind-stage__word kind-stage__word--rose-before">END 3.24</span>
+                </div>
+                <div class="kind-stage__ground kind-stage__ground--dark-card">
+                    <span class="kind-stage__word kind-stage__word--rose-300">END 5.53</span>
+                    <span class="kind-stage__word kind-stage__word--rose-before">END 2.79</span>
+                </div>
+                <div class="kind-stage__ground kind-stage__ground--dark-hover">
+                    <span class="kind-stage__word kind-stage__word--rose-300">END 4.66</span>
+                    <span class="kind-stage__word kind-stage__word--rose-before">END 2.35</span>
+                </div>
+                <div class="kind-stage__ground kind-stage__ground--light-page">
+                    <span class="kind-stage__word kind-stage__word--rose-600">END 6.38</span>
+                    <span class="kind-stage__word kind-stage__word--gold-700">ENTRY 6.10</span>
+                    <span class="kind-stage__word kind-stage__word--gold-before">ENTRY 2.23</span>
+                </div>
+                <div class="kind-stage__ground kind-stage__ground--light-card">
+                    <span class="kind-stage__word kind-stage__word--rose-600">END 6.11</span>
+                    <span class="kind-stage__word kind-stage__word--gold-700">ENTRY 5.84</span>
+                    <span class="kind-stage__word kind-stage__word--gold-before">ENTRY 2.13</span>
+                </div>
+                <div class="kind-stage__ground kind-stage__ground--light-hover">
+                    <span class="kind-stage__word kind-stage__word--rose-600">END 5.84</span>
+                    <span class="kind-stage__word kind-stage__word--gold-700">ENTRY 5.59</span>
+                    <span class="kind-stage__word kind-stage__word--gold-before">ENTRY 2.04</span>
+                </div>
+            </div>
+            <p class="chrome-stage__note">
+                The grounds are fixed and do not follow the theme switch. Dark rows: the page, a card, a row under the
+                pointer, with --color-rose-300 and, after it, the canvas's rose #B56576. Light rows: the same three
+                grounds with --color-rose-600 and --color-primary-700 and, last, --color-primary-500. Each word carries
+                its measured ratio.
+            </p>
+        </Case>
     </Section>
 
     <Section title="Density" :full-width="true">
@@ -169,4 +206,30 @@ const localLoading = ref(false)
 .cut-stage__content .chrome-stage__card {
     margin-top: -1.5rem;
 }
+
+/* The playground shows raw palette steps here on purpose: the shades have no token (2.15.0). */
+.kind-stage__ground {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0.5rem 1rem;
+}
+
+.kind-stage__ground--dark-page { background: var(--color-nord-bg); }
+.kind-stage__ground--dark-card { background: var(--color-nord-surface); }
+.kind-stage__ground--dark-hover { background: var(--color-nord-hover); }
+.kind-stage__ground--light-page { background: var(--color-neutral-50); }
+.kind-stage__ground--light-card { background: var(--color-neutral-100); }
+.kind-stage__ground--light-hover { background: var(--color-neutral-200); }
+
+.kind-stage__word {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.kind-stage__word--rose-300 { color: var(--color-rose-300); }
+.kind-stage__word--rose-600 { color: var(--color-rose-600); }
+.kind-stage__word--gold-700 { color: var(--color-primary-700); }
+.kind-stage__word--rose-before { color: #B56576; }
+.kind-stage__word--gold-before { color: var(--color-primary-500); }
 </style>
