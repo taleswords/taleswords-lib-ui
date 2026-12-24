@@ -530,6 +530,14 @@
     --narrative-leading: var(--leading-relaxed);
 
     /* ──────────────────────────────────────────
+       Typography — System voice
+       Text that is the system's voice standing where a person's
+       words would stand ("No text yet."). The one use of italic.
+       ────────────────────────────────────────── */
+    --system-voice-font-family: var(--font-ui);
+    --system-voice-font-style: italic;
+
+    /* ──────────────────────────────────────────
        Typography — Code
        ────────────────────────────────────────── */
     --code-font: var(--font-family-code);

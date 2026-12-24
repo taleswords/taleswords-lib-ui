@@ -9,6 +9,7 @@ test.describe('Fonts contract: the faces the library ships (2.14.0)', () => {
                 document.fonts.load('16px Lora'),
                 document.fonts.load('400 16px "Source Sans Pro"'),
                 document.fonts.load('600 16px "Source Sans Pro"'),
+                document.fonts.load('italic 400 16px "Source Sans Pro"'),
             ])
             await document.fonts.ready
         })
@@ -96,5 +97,31 @@ test.describe('Fonts contract: the faces the library ships (2.14.0)', () => {
         const bold = await page.locator('#pixel-700').screenshot()
         expect(semibold.equals(regular)).toBe(false)
         expect(bold.equals(semibold)).toBe(true)
+    })
+
+    test('Source Sans Pro has an italic face of its own: the system\'s voice is not a slanted upright (2.18.0)', async ({ page }) => {
+        const styles = await page.evaluate(() => [...document.fonts]
+            .filter((face) => face.family.replace(/['"]/g, '') === 'Source Sans Pro' && face.status === 'loaded')
+            .map((face) => `${face.style} ${face.weight}`))
+        expect(styles).toContain('italic 400')
+        expect(await page.evaluate(() => document.fonts.check('italic 16px "Source Sans Pro"'))).toBe(true)
+        const voice = page.locator('[data-testid="specimen-system-voice"]')
+        await expect(voice).toHaveCSS('font-style', 'italic')
+        expect((await voice.evaluate((el) => getComputedStyle(el).fontFamily)).replace(/['"]/g, '')).toContain('Source Sans Pro')
+        // A true italic has its own metrics; a slanted upright keeps the regular's widths.
+        const same = await page.evaluate(() => {
+            const measure = (style: string): number => {
+                const probe = document.createElement('span')
+                probe.textContent = 'No text yet. The quick brown fox jumps over the lazy dog'
+                probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${style} 400 16px "Source Sans Pro"`
+                document.body.appendChild(probe)
+                const width = probe.getBoundingClientRect().width
+                probe.remove()
+                return width
+            }
+            return { upright: measure('normal'), italic: measure('italic') }
+        })
+        expect(same.italic).toBeGreaterThan(0)
+        expect(same.italic).not.toBe(same.upright)
     })
 })

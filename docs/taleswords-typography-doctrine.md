@@ -122,6 +122,14 @@ The code font is never used for UI text or narrative text.
 --line-height-relaxed
 ```
 
+### 3.4 Font Style
+
+The system has two styles: upright and italic.
+
+Italic exists in the UI font at regular weight alone. The content font and the code font have no italic.
+
+Upright is the default everywhere. Italic has one use: the system's voice (4.3).
+
 ---
 
 ## 4. Semantic Typography Tokens
@@ -193,6 +201,25 @@ var(--line-height-relaxed)
 
 ---
 
+### 4.3 System Voice Tokens
+
+```
+--system-voice-font-family
+--system-voice-font-style
+```
+
+The system's voice is text that stands where a person's words would stand and is not theirs: the words shown for a
+node that has no text yet, for a field a person left empty.
+
+Both tokens are set together on such text. The family is the UI font; the style is italic.
+
+The words come first: they must read as the system's without the italic ("No text yet."). The italic is a second
+sign for the eye. A font style is not announced by a screen reader and is not seen by everyone.
+
+Size and colour are not part of the system's voice: they come from the tokens the surrounding text already uses.
+
+---
+
 ## 5. Global Defaults
 
 In base.css:
@@ -260,6 +287,10 @@ This ensures structural clarity while preserving emotional tone.
 4. All typography must reference semantic tokens.
 5. Dark mode does NOT change font families.
 6. Content font must never be used for structural UI elements.
+7. Italic is used ONLY through the system-voice tokens, for text that is the system's voice standing where a
+   person's words would stand. It is never used for emphasis, for a label, for a hint under a field or for
+   narrative text.
+8. Italic is never set above regular weight, and is kept to short phrases.
 
 ---
 

@@ -60,10 +60,13 @@ definePlaygroundPage({ sections: ['Variants', 'States', 'Composition', 'Density'
                 <p class="specimen__narrative" data-testid="specimen-narrative">
                     Narrative: the wizard locks the study and walks down to the tower gate.
                 </p>
+                <p class="specimen__own" data-testid="specimen-own-words">A person's own words stand upright.</p>
+                <p class="specimen__voice" data-testid="specimen-system-voice">No text yet.</p>
             </div>
             <p class="specimen__note">
                 400 and 500 are drawn from the regular face; 600 from the semibold face; 700 (the first-level heading
-                alone) from the semibold face too, not thickened. The narrative line is Lora.
+                alone) from the semibold face too, not thickened. The narrative line is Lora. The last line is the
+                system's voice: the italic face at regular weight, set by the two system-voice tokens.
             </p>
         </Case>
     </Section>
@@ -99,6 +102,21 @@ definePlaygroundPage({ sections: ['Variants', 'States', 'Composition', 'Density'
     margin: 0.5rem 0 0;
     font-family: var(--font-narrative);
     font-size: var(--text-lg);
+    color: var(--general-text-color);
+}
+
+.specimen__own {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-base);
+    color: var(--general-text-color);
+}
+
+.specimen__voice {
+    margin: 0.125rem 0 0;
+    font-family: var(--system-voice-font-family);
+    font-style: var(--system-voice-font-style);
+    font-size: var(--text-sm);
     color: var(--general-text-color);
 }
 
