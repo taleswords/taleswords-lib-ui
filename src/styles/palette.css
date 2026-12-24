@@ -21,11 +21,12 @@
     --color-neutral-1300: #333333;
     --color-neutral-1400: #2D2D2D;
 
-    /* Primary (gold) — 4-step ramp, dark text on gold */
+    /* Primary (gold) — 4-step ramp, dark text on gold; 700 is text, not a ground */
     --color-primary-200: #FFF3D0;
     --color-primary-300: #FFD166;
     --color-primary-400: #EFB948;
     --color-primary-500: #D4A23A;
+    --color-primary-700: #7A5A12; /* the gold as small text on a light ground: 4.5:1 on neutral-50 to neutral-200 */
 
     /* Accent (blue) */
     --color-accent-100: #F0F5FA;
@@ -41,6 +42,10 @@
     --color-danger-350: #D32F2F;
     --color-danger-400: #E63946;
     --color-danger-500: #B71C1C;
+
+    /* Rose — a node kind's name as small text; no token of the library points at these */
+    --color-rose-300: #DDA5B0; /* small text on a dark ground: 4.5:1 on nord-bg to nord-hover */
+    --color-rose-600: #8F4556; /* small text on a light ground: 4.5:1 on neutral-50 to neutral-200 */
 
     /* Success (teal/green) */
     --color-success-100: #E8F5E9;
