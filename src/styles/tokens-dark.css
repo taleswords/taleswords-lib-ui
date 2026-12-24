@@ -45,10 +45,10 @@
        Button
        ────────────────────────────────────────── */
     --button-default-bg: var(--color-nord-surface);
-    --button-default-border: var(--color-nord-border);
+    --button-default-border: var(--color-nord-control-border);
     --button-default-text: var(--color-nord-text);
     --button-default-bg-hover: var(--color-nord-hover);
-    --button-default-border-hover: var(--color-nord-elevated);
+    --button-default-border-hover: var(--color-nord-text-muted);
     --button-default-bg-disabled: var(--color-nord-muted);
     --button-default-text-disabled: var(--color-nord-text-muted);
     --button-default-border-disabled: var(--color-nord-border);
@@ -303,6 +303,7 @@
     /* ──────────────────────────────────────────
        Toast
        ────────────────────────────────────────── */
+    --toast-border: var(--color-nord-control-border);
     --toast-shadow: 0px 6px 20px color-mix(in srgb, var(--color-black) 45%, transparent);
 
     /* ──────────────────────────────────────────
