@@ -216,7 +216,10 @@ Both tokens are set together on such text. The family is the UI font; the style 
 The words come first: they must read as the system's without the italic ("No text yet."). The italic is a second
 sign for the eye. A font style is not announced by a screen reader and is not seen by everyone.
 
-Size and colour are not part of the system's voice: they come from the tokens the surrounding text already uses.
+The two tokens carry a family and a style, and nothing else. Size and colour are the consumer's, taken from tokens
+lib-ui already has. The system's voice may be set smaller or quieter than the words beside it, as a further sign for
+the eye, where a design rules it; its colour meets the contrast the colour doctrine asks of text on every ground it
+stands on.
 
 ---
 
