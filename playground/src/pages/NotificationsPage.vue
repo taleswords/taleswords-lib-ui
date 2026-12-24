@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount } from 'vue'
-import { ButtonBase, BannerArea, useToast, useBanner } from '@lib'
+import { ButtonBase, BannerArea, ToastBase, useToast, useBanner } from '@lib'
 import Section from '../components/Section.vue'
 import Case from '../components/Case.vue'
 import { definePlaygroundPage } from '../composables/usePageContract'
@@ -128,6 +128,21 @@ function fireDontShowAgainBanner(): void {
                 The page sets --toast-area-top, --toast-area-right, --toast-area-left and --toast-max-width on body. Unset, the area stands at top 1rem, right 1rem, and a toast is 280px to 420px wide.
             </p>
         </Case>
+        <Case title="A toast's edge (2.16.0)" layout="columns">
+            <div v-for="ground in ['page', 'card']" :key="ground" class="toast-edge" :class="`toast-edge--${ground}`" :data-testid="`toast-edge-on-${ground}`">
+                <div class="toast-edge__column">
+                    <ToastBase v-for="(variant, index) in (['info', 'success', 'warning', 'error'] as const)" :id="index" :key="variant" :variant="variant" :message="`A ${variant} toast`" />
+                </div>
+                <div class="toast-edge__column toast-edge__column--before">
+                    <ToastBase v-for="(variant, index) in (['info', 'success', 'warning', 'error'] as const)" :id="index" :key="variant" :variant="variant" :message="`Before 2.16.0`" />
+                </div>
+            </div>
+            <p class="info-ground__note">
+                Over the page, then over a card. Left: --toast-border on all four sides, the variant's 4px line inside it.
+                Light: 3.22:1 on the page, 3.08:1 on a card. Dark: 3.68:1 and 3.17:1. Right: the left line alone, as before
+                (light 1.19 to 2.06; dark info 2.86 and error 2.82 on a card).
+            </p>
+        </Case>
         <Case title="Inline Banner Area" layout="columns">
             <p style="margin-bottom: 0.5rem; font-size: 0.8125rem; color: var(--form-field-description-color);">Banners triggered above appear here:</p>
             <BannerArea />
@@ -151,6 +166,29 @@ function fireDontShowAgainBanner(): void {
 </template>
 
 <style scoped>
+.toast-edge {
+    display: flex;
+    gap: 2rem;
+    padding: 1rem;
+}
+
+.toast-edge--page { background: var(--general-body-bg); }
+.toast-edge--card { background: var(--general-card-bg); }
+
+.toast-edge__column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* The toast as it was drawn before 2.16.0, for the comparison. */
+.toast-edge__column--before :deep(.toast) {
+    padding: var(--space-md) var(--space-lg);
+    border: 0;
+    border-left: 4px solid var(--toast-line);
+    box-shadow: var(--toast-shadow);
+}
+
 .info-ground {
     padding: 0.75rem 1rem;
     border: 1px solid var(--alert-info-border);

@@ -33,6 +33,31 @@ definePlaygroundPage({ sections: ['Variants', 'Sizes', 'Density'], isInteractive
                 </span>
             </div>
         </Case>
+
+        <Case title="Default button's border (2.16.0)" layout="row">
+            <div v-for="ground in ['page', 'card']" :key="ground" class="edge-ground" :class="`edge-ground--${ground}`" :data-testid="`default-border-on-${ground}`">
+                <ButtonBase variant="default" label="Cancel" />
+                <ButtonBase variant="default" label="Cancel" class="edge-held-hover" />
+                <ButtonBase variant="primary" label="Import tale" />
+                <span class="edge-before">
+                    <ButtonBase variant="default" label="Cancel" />
+                    <ButtonBase variant="default" label="Cancel" class="edge-held-hover" />
+                </span>
+                <span class="ghost-danger-ground__note">
+                    On {{ ground === 'page' ? 'the page' : 'a card' }}: at rest, held in its hover colours, beside a primary; then the two as before 2.16.0.
+                    {{ ground === 'page' ? 'Light: 3.22:1 at rest, 4.27:1 on hover (before 1.67 and 2.08). Dark: 3.68:1, 5.88:1 (before 1.54 and 2.25).' : 'Light: 3.08:1 at rest, 4.09:1 on hover (before 1.60 and 1.99). Dark: 3.17:1, 5.07:1 (before 1.33 and 1.94).' }}
+                </span>
+            </div>
+        </Case>
+
+        <Case title="Default button on an alert ground (2.16.0)" layout="row">
+            <div v-for="alert in ['info', 'success', 'warning', 'error']" :key="alert" class="edge-ground" :class="`edge-ground--${alert}`" :data-testid="`default-border-on-${alert}`">
+                <ButtonBase variant="default" label="Send again" />
+            </div>
+            <span class="ghost-danger-ground__note">
+                The resting border on --alert-info-bg, -success-, -warning-, -error-. Light: 3.05, 2.99, 3.17, 2.94. Dark: 3.15, 3.12, 3.25, 3.97.
+            </span>
+        </Case>
     </Section>
 
     <Section title="Sizes">
@@ -118,6 +143,40 @@ definePlaygroundPage({ sections: ['Variants', 'Sizes', 'Density'], isInteractive
 </template>
 
 <style scoped>
+.edge-ground {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+}
+
+.edge-ground--page { background: var(--general-body-bg); }
+.edge-ground--card { background: var(--general-card-bg); }
+.edge-ground--info { background: var(--alert-info-bg); }
+.edge-ground--success { background: var(--alert-success-bg); }
+.edge-ground--warning { background: var(--alert-warning-bg); }
+.edge-ground--error { background: var(--alert-error-bg); }
+
+.edge-held-hover {
+    background-color: var(--button-default-bg-hover);
+    border-color: var(--button-default-border-hover);
+}
+
+/* The borders the default button wore before 2.16.0, for the comparison: raw palette steps on purpose. */
+.edge-before {
+    display: inline-flex;
+    gap: 0.75rem;
+    --button-default-border: var(--color-neutral-600);
+    --button-default-border-hover: var(--color-neutral-800);
+}
+
+[data-theme="dark"] .edge-before {
+    --button-default-border: var(--color-nord-border);
+    --button-default-border-hover: var(--color-nord-elevated);
+}
+
 .ghost-danger-ground {
     display: flex;
     align-items: center;

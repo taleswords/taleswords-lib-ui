@@ -137,7 +137,7 @@ Disabled must feel:
 | Card     | --general-card-bg | Elevated surface    |
 | Input    | --textbox-bg      | Interactive surface |
 | Dropdown | --dropdown-bg     | Floating surface    |
-| Floating chrome | --general-floating-border, --general-floating-shadow | Controls that lie over content |
+| Floating chrome | --general-floating-border, --general-floating-shadow; --toast-border | Controls that lie over content; a toast |
 
 Rules:
 
@@ -145,13 +145,14 @@ Rules:
 * Elevation must be subtle but readable.
 * Borders must support surface definition, not compensate for missing contrast.
 * Floating chrome is the stated exception: it lies over surfaces it cannot choose, a card among them, so its boundary is carried by its border, with its shadow. It is never drawn as a card.
+* A toast is floating chrome: it lies over content it cannot choose and holds a control. Its boundary is --toast-border; its ground and its left line stay its variant's.
 
 ## Dark Mode
 
 * Uses Nord palette.
 * Text contrast must be > 7:1 wherever possible.
 * Shadows slightly intensified compared to light mode.
-* Floating chrome is the same layer as in light mode, with the same two tokens.
+* Floating chrome is the same layer as in light mode, with the same two tokens; a toast with the same --toast-border.
 
 ---
 

@@ -49,10 +49,13 @@ const emit = defineEmits<{
     display: flex;
     align-items: flex-start;
     gap: var(--space-md);
-    padding: var(--space-md) var(--space-lg);
+    /* The boundary is a 1px border on all four sides (2.16.0); the variant's 4px line is drawn inside it,
+       1px of border width plus a 3px inset shadow. The paddings give the border's 1px back, so the box and
+       the place of the words are what they were. */
+    padding: calc(var(--space-md) - 1px) calc(var(--space-lg) - 1px) calc(var(--space-md) - 1px) calc(var(--space-lg) + 3px);
     border-radius: var(--button-border-radius);
-    border-left: 4px solid;
-    box-shadow: var(--toast-shadow);
+    border: 1px solid var(--toast-border);
+    box-shadow: inset 3px 0 0 0 var(--toast-line), var(--toast-shadow);
     min-width: var(--toast-min-width);
     max-width: var(--toast-max-width);
     font-family: var(--toast-font);
@@ -61,25 +64,25 @@ const emit = defineEmits<{
 
 .toast--info {
     background: var(--alert-info-bg);
-    border-color: var(--alert-info-border);
+    --toast-line: var(--alert-info-border);
     color: var(--alert-info-text);
 }
 
 .toast--success {
     background: var(--alert-success-bg);
-    border-color: var(--alert-success-border);
+    --toast-line: var(--alert-success-border);
     color: var(--alert-success-text);
 }
 
 .toast--warning {
     background: var(--alert-warning-bg);
-    border-color: var(--alert-warning-border);
+    --toast-line: var(--alert-warning-border);
     color: var(--alert-warning-text);
 }
 
 .toast--error {
     background: var(--alert-error-bg);
-    border-color: var(--alert-error-border);
+    --toast-line: var(--alert-error-border);
     color: var(--alert-error-text);
 }
 
