@@ -339,3 +339,115 @@ describe('the dropdown\'s active row ring meets 3:1 (WCAG 1.4.11)', () => {
         expect(contrast(resolveToken('--general-focus-ring', 'dark'), selected)).toBeLessThan(3)
     })
 })
+
+/**
+ * 2.15.0: three palette shades for a node kind's name as small text (WCAG 2.2 SC 1.4.3).
+ * No token points at them; a consumer takes them for its own categorical colour.
+ */
+describe('2.15.0 kind word shades meet 4.5:1 as small text (WCAG 1.4.3)', () => {
+    const shades = [
+        { name: '--color-rose-300', hex: '#DDA5B0', grounds: ['--color-nord-bg', '--color-nord-surface', '--color-nord-hover'] },
+        { name: '--color-rose-600', hex: '#8F4556', grounds: ['--color-neutral-50', '--color-neutral-100', '--color-neutral-200'] },
+        { name: '--color-primary-700', hex: '#7A5A12', grounds: ['--color-neutral-50', '--color-neutral-100', '--color-neutral-200'] },
+    ]
+
+    for (const shade of shades) {
+        it(`${shade.name} is declared as ${shade.hex}`, () => {
+            expect(palette.get(shade.name)?.toUpperCase()).toBe(shade.hex)
+        })
+
+        for (const ground of shade.grounds) {
+            it(`${shade.name} on ${ground}`, () => {
+                expect(contrast(resolveToken(shade.name, 'light'), resolveToken(ground, 'light')))
+                    .toBeGreaterThanOrEqual(4.5)
+            })
+        }
+    }
+
+    it('no token of either theme points at the three shades', () => {
+        for (const file of [light, dark]) {
+            for (const [token, value] of file) {
+                expect(value, token).not.toMatch(/--color-(rose-300|rose-600|primary-700)\b/)
+            }
+        }
+    })
+
+    it('fails for the colours a kind word could reach before 2.15.0 (the test can fail)', () => {
+        // END's rose of the dark canvas, on the dark page and on a row under the pointer
+        expect(contrast('#B56576', resolveToken('--color-nord-bg', 'light'))).toBeLessThan(4.5)
+        expect(contrast('#B56576', resolveToken('--color-nord-hover', 'light'))).toBeLessThan(4.5)
+        // the darkest gold the palette held
+        expect(contrast(resolveToken('--color-primary-500', 'light'), resolveToken('--color-neutral-50', 'light'))).toBeLessThan(4.5)
+    })
+})
+
+/**
+ * 2.16.0: the default button's resting border and a toast's boundary (WCAG 2.2 SC 1.4.11).
+ */
+describe('2.16.0 edges meet 3:1 (WCAG 1.4.11)', () => {
+    const grounds = ['--general-body-bg', '--general-card-bg']
+    const variants = ['info', 'success', 'warning', 'error']
+
+    describe('the default button', () => {
+        for (const theme of ['light', 'dark'] as const) {
+            for (const ground of grounds) {
+                it(`--button-default-border on ${ground} (${theme})`, () => {
+                    expect(contrast(resolveToken('--button-default-border', theme), resolveToken(ground, theme)))
+                        .toBeGreaterThanOrEqual(3)
+                })
+
+                it(`--button-default-border-hover on ${ground} (${theme})`, () => {
+                    expect(contrast(resolveToken('--button-default-border-hover', theme), resolveToken(ground, theme)))
+                        .toBeGreaterThanOrEqual(3)
+                })
+            }
+
+            it(`the hover border is told from the resting border (${theme})`, () => {
+                expect(contrast(resolveToken('--button-default-border-hover', theme), resolveToken('--button-default-border', theme)))
+                    .toBeGreaterThanOrEqual(1.25)
+            })
+
+            it(`--button-default-border on --alert-info-bg (${theme})`, () => {
+                expect(contrast(resolveToken('--button-default-border', theme), resolveToken('--alert-info-bg', theme)))
+                    .toBeGreaterThanOrEqual(3)
+            })
+        }
+    })
+
+    describe('a toast', () => {
+        for (const theme of ['light', 'dark'] as const) {
+            // One token bounds every variant today; the cases are per variant so that a border per variant,
+            // if one is ever made, is measured by the same sixteen.
+            for (const variant of variants) {
+                for (const ground of grounds) {
+                    it(`the ${variant} toast's boundary, --toast-border, on ${ground} (${theme})`, () => {
+                        expect(contrast(resolveToken('--toast-border', theme), resolveToken(ground, theme)))
+                            .toBeGreaterThanOrEqual(3)
+                    })
+                }
+            }
+
+            it(`the four variants are told apart by their ground and their line (${theme})`, () => {
+                const backgrounds = variants.map((variant) => resolveToken(`--alert-${variant}-bg`, theme))
+                const lines = variants.map((variant) => resolveToken(`--alert-${variant}-border`, theme))
+                expect(new Set(backgrounds).size).toBe(4)
+                expect(new Set(lines).size).toBe(4)
+            })
+        }
+    })
+
+    it('fails for the edges in use before 2.16.0 (the test can fail)', () => {
+        // the default button's resting border
+        expect(contrast('#C4C4C4', resolveToken('--general-body-bg', 'light'))).toBeLessThan(3)
+        expect(contrast('#454B5E', resolveToken('--general-body-bg', 'dark'))).toBeLessThan(3)
+        // a toast's one border, the variant's left line, in the light theme
+        for (const variant of variants) {
+            expect(contrast(resolveToken(`--alert-${variant}-border`, 'light'), resolveToken('--general-body-bg', 'light')))
+                .toBeLessThan(3)
+        }
+        // and on a dark card, for info and error
+        expect(contrast(resolveToken('--alert-info-border', 'dark'), resolveToken('--general-card-bg', 'dark'))).toBeLessThan(3)
+        expect(contrast(resolveToken('--alert-error-border', 'dark'), resolveToken('--general-card-bg', 'dark'))).toBeLessThan(3)
+    })
+})
+
